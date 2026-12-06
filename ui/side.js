@@ -1,11 +1,11 @@
 // Bulgot, interfejs: panel boczny bohatera: ikony zestawów, umiejętności, statystyki.
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import * as D from '../shared/data.js?v=20261206a';
-import * as art from '../art.js?v=20261206a';
-import * as T from '../text.js?v=20261206a';
-import { setCounts, activeLinks } from '../shared/stats.js?v=20261206a';
-import { $, G, TILE, esc, store } from './core.js?v=20261206a';
-import { compForm, companionBlurb, decreeImpact, lvlTag, setsOf } from './run.js?v=20261206a';
+import * as D from '../shared/data.js?v=20261206b';
+import * as art from '../art.js?v=20261206b';
+import * as T from '../text.js?v=20261206b';
+import { setCounts, activeLinks } from '../shared/stats.js?v=20261206b';
+import { $, G, TILE, esc, store } from './core.js?v=20261206b';
+import { compForm, companionBlurb, decreeImpact, lvlTag, setsOf } from './run.js?v=20261206b';
 
 // Zestawy i kamienie milowe jako duże ikony z konturem w kolorze progu (po bokach portretu); kropki = progi 2/3/4/6.
 export function setIconsHTML() {
@@ -14,9 +14,15 @@ export function setIconsHTML() {
     const n = sc[id], step = D.SET_STEPS.filter(s => n >= s).length;
     return `<div class="six t${step}" tabindex="0" data-tipk="set:${id}"><span class="si-i">${SET_ICON[id] || '⭐'}</span><span class="si-nm">${esc(D.SETS[id].name)}</span><b class="si-n">${n}</b><u>${D.SET_STEPS.map(s => `<i class="${n >= s ? 'on' : ''}"></i>`).join('')}</u></div>`;
   });
+  // Patch 1.3: żywioły z co najmniej 2 znacznikami (liczba z premią najliczniejszego żywiołu); kropki = progi 3 i 6.
+  const ec = (r.hero && r.hero.elems) || {};
+  const els = Object.keys(D.ELEMENTS).filter(el => (ec[el] || 0) >= 2).map(el => {
+    const E = D.ELEMENTS[el], n = ec[el], step = D.ELEMENT_STEPS.filter(s => n >= s).length;
+    return `<div class="six el t${step}" style="--ec:${E.color}" tabindex="0" data-tipk="el:${el}"><span class="si-i">${art.statusIcon(E.st)}</span><span class="si-nm">${esc(E.name)}</span><b class="si-n">${n}</b><u>${D.ELEMENT_STEPS.map(s => `<i class="${n >= s ? 'on' : ''}"></i>`).join('')}</u></div>`;
+  });
   const ms = Object.entries(D.MILESTONES).map(([id, m]) => ({ m, n: Math.floor(r.tiles.filter(x => x === id).length / D.MILESTONE_EVERY) })).filter(x => x.n)
     .map(x => `<div class="six ms" tabindex="0" data-tip="${esc(x.m.name + '\n' + x.m.text)}"><span class="si-i">⭐</span><span class="si-nm">${esc(x.m.name)}</span><b class="si-n">${x.n}</b></div>`);
-  return [...sets, ...ms];
+  return [...els, ...sets, ...ms];
 }
 // Trzy kółka umiejętności (klawisze 1–3): symbol, poziom, nazwa pod spodem; kolejność zmienia się przeciąganiem albo strzałkami ←/→ na aktywnym kółku.
 export function skillRingsHTML() {

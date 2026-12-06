@@ -1,20 +1,23 @@
 // Bulgot, interfejs: walka na żywo na pełnym ekranie (silnik z shared/sim.js, efekty z fx.js).
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import * as D from '../shared/data.js?v=20261206a';
-import { Fight, MAX_TICKS, FURY_FROM } from '../shared/sim.js?v=20261206a';
-import * as art from '../art.js?v=20261206a';
-import * as T from '../text.js?v=20261206a';
-import * as snd from '../audio.js?v=20261206a';
-import { fightScene, sceneClouds } from '../scenes.js?v=20261206a';
-import { castFx, markHit, trapSnap, SK_COLOR } from '../fx.js?v=20261206a';
-import { $, G, TILE, act, closeOverlay, esc, openOverlay, sleep, toast } from './core.js?v=20261206a';
-import { fm, showEnd } from './end.js?v=20261206a';
-import { floorEntry } from '../fakty-pamiec.js?v=20261206a';
-import { render } from './home.js?v=20261206a';
-import { INV, invoiceOn, showInvoice } from './invoice.js?v=20261206a';
-import { bossIntroOf, compForm, enemyFig, floorKronHTML } from './run.js?v=20261206a';
-import { PREZES_INTERKOM } from '../fabula.js?v=20261206a';
-import { REDUCED } from './side.js?v=20261206a';
+import * as D from '../shared/data.js?v=20261206b';
+import { Fight, MAX_TICKS, FURY_FROM } from '../shared/sim.js?v=20261206b';
+import * as art from '../art.js?v=20261206b';
+import * as T from '../text.js?v=20261206b';
+import * as snd from '../audio.js?v=20261206b';
+import { fightScene, sceneClouds } from '../scenes.js?v=20261206b';
+import { castFx, markHit, trapSnap, SK_COLOR, zapFx, stormFx, galeFx, cookerBoom } from '../fx.js?v=20261206b';
+// Patch 1.3: wszystkie statusy na wrogach (kolejność ikonek); obrażenia co sekundę nie podrzucają wroga.
+const ST_LIST = ['burn', 'frost', 'poison', 'bleed', 'shock', 'wet', 'draft', 'mud', 'stuff', 'seed', 'repr'];
+const DOT_LIST = ['burn', 'poison', 'bleed', 'shock'];
+import { $, G, TILE, act, closeOverlay, esc, openOverlay, sleep, toast } from './core.js?v=20261206b';
+import { fm, showEnd } from './end.js?v=20261206b';
+import { floorEntry } from '../fakty-pamiec.js?v=20261206b';
+import { render } from './home.js?v=20261206b';
+import { INV, invoiceOn, showInvoice } from './invoice.js?v=20261206b';
+import { bossIntroOf, compForm, enemyFig, floorKronHTML } from './run.js?v=20261206b';
+import { PREZES_INTERKOM } from '../fabula.js?v=20261206b';
+import { REDUCED } from './side.js?v=20261206b';
 
 // ---------- walka na żywo ----------
 // ---------- walka na pełnym ekranie (Etap 1 przebudowy, 2026-11-23) ----------
@@ -178,6 +181,8 @@ export const durOf = (id, f) => {
     case 'unik': return ms(f.invulnUntil); case 'kontra': return ms(f.kontraUntil); case 'dziobniecie': return ms(f.hasteUntil); case 'podpalka': return ms(f.igniteUntil);
     case 'garsc': return ms(f.dmgUntil); case 'tarcza': return ms(f.hshieldUntil); case 'zemsta': return ms(f.thornFireUntil); case 'pobudka': return ms(f.buffUntil); case 'zupa': return ms(f.soupUntil);
     case 'wypowiedzenie': { const t = f.enemies.find(x => x.mark); return t ? ms(t.mark.at) : 4000; }
+    case 'szybkowar': { const t = f.enemies.find(x => x.cooker); return t ? ms(t.cooker.at) : 3000; }
+    case 'mgla': return ms(f.mistUntil); case 'wentylator': return ms(f.fanUntil); case 'zbroja': return ms(f.mudArmUntil);
     default: return 3000;
   }
 };
@@ -201,7 +206,7 @@ export function onEvent(e) {
       const fx = F.fxDelay; let d = 0;
       if (fx && fx.kind === e.kind) d = fx.base + (fx.byX ? fx.byX * (u.x / 100) : fx.step * fx.n++);
       F.hitDelay.set(e.to, d);
-      const show = () => { if (G.fight !== F) return; cls(u, 'flash', 110); if (!['burn', 'poison', 'bleed'].includes(e.kind)) cls(u, e.crit ? 'knockbig' : 'knock', 220); pop(e.crit ? e.d + '!' : e.d, e.crit ? 'crit' : e.kind === 'bleed' || e.kind === 'burn' || e.kind === 'poison' ? e.kind : e.kind === 'egg' ? 'egg' : '', u.x, ub(u)); snd.sfx(e.crit ? 'crit' : 'hit'); if (e.crit) shake(); };
+      const show = () => { if (G.fight !== F) return; cls(u, 'flash', 110); if (!DOT_LIST.includes(e.kind)) cls(u, e.crit ? 'knockbig' : 'knock', 220); pop(e.crit ? e.d + '!' : e.d, e.crit ? 'crit' : DOT_LIST.includes(e.kind) ? e.kind : e.kind === 'egg' ? 'egg' : '', u.x, ub(u)); snd.sfx(e.crit ? 'crit' : 'hit'); if (e.crit) shake(); };
       d > 0 ? setTimeout(show, d) : show(); break;
     }
     case 'hurt': {
@@ -228,7 +233,7 @@ export function onEvent(e) {
     case 'skill': {
       pop(e.mut ? D.SKILLS[e.id].muts[e.mut - 1].name : D.SKILLS[e.id].name, 'txt', HX, 74); snd.sfx('skill');
       const b = $('#sk' + e.slot); if (b) { b.classList.remove('used'); void b.offsetWidth; b.classList.add('used'); setTimeout(() => b.classList.remove('used'), 700); }
-      F.lastSkill = { e, ev: f.ev }; skillFx(e); break;
+      F.lastSkill = { e, ev: f.ev }; F.lastSkillTick = f.tick; skillFx(e); break;
     }
     case 'echo': { const L = F.lastSkill; if (F.fxDelay) { F.fxDelay.base += 480; F.fxDelay.n = 0; } if (L && !REDUCED.matches) setTimeout(() => { if (G.fight === F) skillFx(L.e, L.ev); }, 480); break; }
     case 'markhit': { const u = tu(e.uid); if (u && !REDUCED.matches) markHit(fxBase(), u); pop('Wypowiedzenie!', 'txt', u ? u.x : HX, 74); break; }
@@ -239,6 +244,15 @@ export function onEvent(e) {
     case 'shred': { const u = tu(e.uid); if (u) pop('Pancerz −', 'txt', u.x, ub(u) + 10); break; }
     case 'meeting': { const u = tu(e.uid); if (u) pop('Spotkanie!', 'txt', u.x, ub(u) + 10); break; }
     case 'gust': break;
+    // ----- Patch 1.3 „Żywioły” -----
+    case 'arc': { if (REDUCED.matches || F.lastSkillTick === f.tick) break; const A = tu(e.from), B = tu(e.to); if (A && B) zapFx(fxBase(), A, B); break; }
+    case 'nagana': { const u = tu(e.uid); if (u) pop('NAGANA!', 'txt repr', u.x, 76); snd.sfx('stun'); break; }
+    case 'cookerboom': { const u = tu(e.uid); if (u && !REDUCED.matches) cookerBoom(fxBase(), u); pop('Szybkowar!', 'txt', u ? u.x : HX, 74); snd.sfx('egg'); break; }
+    case 'storm': { const u = tu(e.uid); if (u && !REDUCED.matches) stormFx(fxBase(), u); snd.sfx('crit'); break; }
+    case 'gale': { if (!REDUCED.matches) galeFx(fxBase()); pop('Huragan', 'txt', HX, 74); break; }
+    case 'nap': pop('Drzemka…', 'txt', HX, 74); break;
+    case 'wake': pop('Wyspany!', 'txt gold', HX, 74); snd.sfx('heal'); break;
+    case 'mudarmor': pop('Błotna Zbroja', 'txt', HX, 74); break;
     case 'coin': pop('+' + e.n + ' Ziarno', 'txt gold', HX, 70); snd.sfx('coin'); break;
     case 'stun': snd.sfx('stun'); break;
     case 'freeze': { const u = tu(e.uid); if (u) pop('zamrożony!', 'txt frost', u.x, 74); snd.sfx('stun'); break; }
@@ -306,11 +320,11 @@ export function updateUI(first) {
     const tele = !!e.windup && !e.dead; if (tele !== !!fl.tele) { fl.tele = tele; u.fx.querySelectorAll('.tele').forEach(n => n.remove()); if (tele) u.fx.insertAdjacentHTML('beforeend', '<div class="tele"></div>'); }
     const sh = (e.shieldHits > 0 || e.shield > 0) && !e.dead; if (sh !== !!fl.sh) { fl.sh = sh; u.fx.querySelectorAll('.shieldfx').forEach(n => n.remove()); if (sh) u.fx.insertAdjacentHTML('beforeend', '<div class="shieldfx"></div>'); }
     // efekty statusowe: ikonki ze stosami, zamrożenie barwi wroga na niebiesko
-    const stk = e.dead ? '' : ['burn', 'frost', 'poison', 'bleed'].filter(k => e[k] > 0).map(k => k + e[k]).join(' ');
+    const stk = e.dead ? '' : ST_LIST.filter(k => e[k] > 0).map(k => k + e[k]).join(' ');
     if (stk !== (fl.stk || '')) { fl.stk = stk; u.sts.innerHTML = stk ? stk.split(' ').map(x => { const k = x.replace(/[0-9]+/, ''), n = x.slice(k.length); return `<span class="st ${k}">${art.statusIcon(k)}${n}</span>`; }).join('') : ''; }
     // aura statusów na samym wrogu: płomyki (Oparzenie), szron (Mróz), bąbelki (Salmonella), krople (Krwawienie)
-    const au = e.dead ? '' : ['burn', 'frost', 'poison', 'bleed'].filter(k => e[k] > 0).join(' ');
-    if (au !== (fl.au || '')) { fl.au = au; if (!u.aura) { u.fx.insertAdjacentHTML('beforeend', '<div class="aura"><i class="a-burn"></i><i class="a-burn b2"></i><i class="a-burn b3"></i><i class="a-frost"></i><i class="a-poison"></i><i class="a-poison p2"></i><i class="a-poison p3"></i><i class="a-bleed"></i><i class="a-bleed d2"></i></div>'); u.aura = u.fx.lastElementChild; } u.aura.className = 'aura ' + au.split(' ').filter(Boolean).map(k => 'au-' + k).join(' '); }
+    const au = e.dead ? '' : ST_LIST.filter(k => e[k] > 0).join(' ');
+    if (au !== (fl.au || '')) { fl.au = au; if (!u.aura) { u.fx.insertAdjacentHTML('beforeend', '<div class="aura"><i class="a-burn"></i><i class="a-burn b2"></i><i class="a-burn b3"></i><i class="a-frost"></i><i class="a-poison"></i><i class="a-poison p2"></i><i class="a-poison p3"></i><i class="a-bleed"></i><i class="a-bleed d2"></i><i class="a-shock"></i><i class="a-shock s2"></i><i class="a-wet"></i><i class="a-wet w2"></i><i class="a-draft"></i><i class="a-draft g2"></i><i class="a-mud"></i><i class="a-stuff"></i><i class="a-seed"></i><i class="a-seed k2"></i><i class="a-repr"></i></div>'); u.aura = u.fx.lastElementChild; } u.aura.className = 'aura ' + au.split(' ').filter(Boolean).map(k => 'au-' + k).join(' '); }
     const fr = tick < e.frozenUntil && !e.dead; if (fr !== !!fl.fr) { fl.fr = fr; u.spr.classList.toggle('frozen', fr); }
     const gd = !!e.immune && !e.dead; if (gd !== !!fl.gd) { fl.gd = gd; u.fx.querySelectorAll('.guardfx').forEach(n => n.remove()); if (gd) u.fx.insertAdjacentHTML('beforeend', '<div class="guardfx"></div>'); }
   }

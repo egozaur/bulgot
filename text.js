@@ -109,8 +109,8 @@ export const STAT_LABELS = [
   ['crit', 'Dziobnięcie', v => v + '%'], ['evade', 'Unik', v => v + '%'], ['regen', 'Regeneracja', v => fmtRegen(v) + ' / s'], ['luck', 'Szczęście'],
 ];
 // Panel statystyk: 8 statystyk, zawsze widocznych; zapis wartości: liczba + jednostka w osobnej kolumnie. Szybkość ataku w uderzeniach na sekundę, Regeneracja w Życiu na sekundę. Obrażeń i Mocy Dziobnięcia nie ma: Atak jest jednym mnożnikiem mocy, a mocne dziobnięcie zawsze zadaje podwójny cios.
-// Numer wydania gry (pokazywany na ekranie startowym). Patch 1.2: „Sensowność postaci i krzywa palnika”.
-export const PATCH = '1.2';
+// Numer wydania gry (pokazywany na ekranie startowym). Patch 1.3: „Żywioły”.
+export const PATCH = '1.3';
 export const STAT_GROUPS = [
   ['Ofensywa', [['atk', 'Atak'], ['aspd', 'Szybkość ataku'], ['crit', 'Dziobnięcie']]],
   ['Obrona', [['maxHp', 'Życie'], ['armor', 'Pancerz'], ['evade', 'Unik'], ['regen', 'Regeneracja']]],
@@ -148,6 +148,7 @@ export const HELP = [
   ['Wylęgarnia', 'Niektóre pary przedmiotów wykluwają legendarny przedmiot (znacznik „Wylęgarnia!” na karcie). Każde 3 kopie tej samej statystyki dają dodatkową premię (np. 3× Ziarno Mocy = Kolba Mocy). Odkryte przepisy są w Księdze Kurnika.'],
   ['Odznaki', 'Za pokonanie bossa albo elitarnego wroga wybierasz Odznakę Pracowniczą: stały bonus do końca runu. Elity mają cechy (np. Wampiryczny, Wybuchowy), które widać w podglądzie piętra (od Garnka 1 dopiero w walce).'],
   ['Piętra', 'Zwykłe piętra mają szablony: Czempion (jeden wróg z +80% Życia), Rój (trzech osłabionych), Zwiad (wróg z następnej strefy) i Para (dwa gatunki, które się wspierają). Na Garnku 0 podgląd pokazuje wrogów i szablon. Od Garnka 1 szyba jest zaparowana: dowiesz się dopiero w walce. Bossów zapowiada pasek pięter.'],
+  ['Żywioły', 'Jedenaście żywiołów: Ogień, Lód, Salmonella, Krew, Jajo, Ziarno, Korpo oraz nowe Prąd, Para, Wiatr i Błoto. Każdy ma własny status (np. Porażenie, Zmoczenie, Zawianie, Oblepienie). Znaczniki żywiołu dają przedmioty (każda sztuka) i umiejętności (każda raz): 3 znaczniki to szansa na status przy ataku, 6 to Mistrzostwo i +10% wszystkich statystyk. Oferty częściej pokazują kafelki twoich żywiołów. Szczegóły w Księdze, zakładka Reakcje.'],
   ['Reakcje', 'Dwa różne efekty na jednym wrogu łączą się w reakcję. Oparzenie + Mróz = Szok Termiczny (wybuch zależny od stosów), Salmonella + Krwawienie = Gorączka (efekty bolą mocniej, a śmierć zaraża resztę), Mróz + Krwawienie = Kruchość (następne trafienie jest krytyczne). Odkryte reakcje trafiają do Księgi Kurnika.'],
   ['Seria (Okno Gdakania)', 'Umiejętność użyta do 1,5 s po poprzedniej trafia mocniej: druga w serii +20%, trzecia +50%. Trzy różne umiejętności w jednej serii to Pełna Kurza Seria: wszyscy wrogowie wpadają w Popłoch (ogłuszenie na 1 s). Czasem warto przytrzymać umiejętność i odpalić wszystko naraz.'],
   ['Lombard Lisa', 'Przed wyborem kafelka możesz zastawić u Lisa jeden kafelek z budowy (nie umiejętność) i od razu dostać jego pełną cenę w Ziarnach. Wykupisz go tylko na następnym piętrze, za 150% ceny. Jeśli nie wykupisz, Lis zatrzymuje kafelek, a wszystkie Lisy Windykatory w tym runie są o 25% silniejsze.'],
@@ -213,7 +214,7 @@ export const CHAR_PERKS = {
   dinozaur: { role: 'Sekretny', title: 'Wykluwa się', perks: [['🥚', '+', 'Po 4 piętrach: Dinozaur (+30% Ataku i Życia)'], ['🛡️', '+', 'Do tego czasu bez żadnych kar']] },
 };
 
-import * as D from './shared/data.js?v=20261206a';
+import * as D from './shared/data.js?v=20261206b';
 
 // Gruszka (dodatkowy boss, piętro 3): facet-mędrzec z dragon staffem. 3 akty: otwarcie, szał, puenta.
 // Dominacja buildu gracza (z tagów kafelków/umiejętności) ustala kontrastowy staff i roast żywiołu.

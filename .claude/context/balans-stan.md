@@ -1,6 +1,6 @@
 # Bulgot: aktualny stan balansu (punkt odniesienia)
 
-**Aktualny stan: Patch 1.2, `RUN_V = 24` — sekcja na końcu pliku.**
+**Aktualny stan: Patch 1.3, `RUN_V = 25` — sekcja na końcu pliku.**
 
 Źródło historycznego punktu odniesienia: pomiar 2026-11-25 przy `RUN_V = 22` (po scaleniu Ataku z Obrażeniami, Dziobnięcie ×2, kontry tylko od palnika 4; `DESIGN.md` sekcja 32). Bot `dev/sim-balance.mjs`, tryb pełny, 400 partii na komórkę (błąd ok. ±2 pp), te same ziarna co pomiar „przed”. Dla porównania: przed zmianą średnia 12 postaci wynosiła 24,7% (palnik 3), 19,2% (palnik 4), 5,7% (palnik 5); po zmianie 32,6% / 22,0% / 6,1%. Palniki 0–3 nie mają już kontr, więc są łatwiejsze.
 
@@ -87,3 +87,27 @@ Po zmianach z `DESIGN.md` sekcja 36 (krzywa palnika, 10 punktów sensowności po
 Delta do Patchu 1.1: p3 +2,5 pp, p4 +6,5 pp, p5 +2,8 pp. Rozrzut na p5 wąski (6,0–13,5% vs 0,8–12,0% wcześniej); cel p5 ~10–12% osiągnięty w granicach błędu pomiaru. Zjarany przestał dostawać Straż Pożarną za wrodzoną Chmurę Dymu — po tej poprawce p4 28,2→31,8%, p5 5,0→6,0%; bez poprawki było 28,2/5,0.
 
 **Decyzja właściciela (2026-11-26):** p4 zostaje na poziomie 26,5% bez dalszych korekt, kontry Gruszki/Pipsztala pozostają wyłączone. P4 wyszedł łatwiejszy niż zakładano (~26,5% zamiast ~20%) głównie przez zniesienie tych kontr (diagnostyka: przywrócenie ich na p4 obniżyło wygrane o 1,5–4,7 pp u pytka/baristy/rzeźnika); reszta to wzmocnienia tras. Pełnej siatki EV (`dev/analiza-ev.mjs`) nie uruchomiono. Zmiany są lokalne, bez pusha.
+
+## Patch 1.3 (RUN_V 25): pomiar 2026-12-06
+
+Po dodaniu żywiołów (`DESIGN.md` sekcja 37): 100 nowych kart, 20 umiejętności, 7 statusów, 11 reakcji, progi żywiołów, ważenie ofert ×1,5, zwykłe piętro 5 Ziaren zamiast 4. Bot `smart`, tryb pełny, 400 partii na komórkę (błąd ok. ±2 pp).
+
+| postać | p3 | p4 | p5 |
+|---|---|---|---|
+| pyrtek | 30.5% | 26.3% | 12.3% |
+| barista | 42.0% | 35.5% | 16.3% |
+| rzeznik | 38.5% | 32.8% | 13.0% |
+| ges | 34.5% | 31.8% | 15.3% |
+| gigachad | 19.3% | 16.8% | 6.5% |
+| jajeczko | 14.0% | 11.0% | 8.5% |
+| zjarany | 46.5% | 38.5% | 13.8% |
+| pacyfista | 35.5% | 26.0% | 10.5% |
+| emeryt | 29.5% | 29.3% | 9.5% |
+| sanepid | 32.5% | 24.5% | 10.0% |
+| wanda | 21.8% | 17.5% | 7.5% |
+| zwiazkowiec | 30.8% | 24.5% | 9.5% |
+| **średnia** | **31.3%** | **26.2%** | **11.1%** |
+
+Delta do Patcha 1.2: p3 -5.6 pp, p4 -0.3 pp, p5 +1.9 pp. P4 zgodnie z decyzją właściciela (~26,5%), p5 w celu 10–12%. P3 trudniejszy, bo pula wzrosła ze 160 do 260 kart (rozmycie ofert: bot, który nie bierze nowych kart, spada na p4 do ok. 8–9%); na p4 i p5 rozmycie równoważy to, że kontry bossów słabiej trafiają w buildy mieszające żywioły. Bez nowych kart w puli silnik daje wyniki Patcha 1.2 (Pyrtek p3/p4 35,3 / 25,0%).
+
+Style (Pyrtek, p3, `--arch`, przed ostatnimi wzmocnieniami Prądu i Pary): Ogień 29%, Mróz 31%, Salmonella 31%, Krew 30%, Wiatr 30%, Błoto 32%, Para 26%, Prąd 22,5% (najsłabszy; ograniczeniem nie są obrażenia Porażenia, tylko słabsze wsparcie kart).

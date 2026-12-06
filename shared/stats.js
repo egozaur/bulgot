@@ -3,7 +3,7 @@
 // loadout = { char, tiles: [id...], skills: [{id,lvl}], coins, bonusAtk, noRegen, grow: {id: n}, flawed: [{id, flaw, on}], decree, companion: {id,lvl}, kurnik: {budynek: poziom}, curses: [id] };
 // opt.off = indeks kafelka wyłączonego (Skubanie).
 import { mix, hash, makeRng } from './rng.js';
-import { CHARS, TILES, TILE_BY_ID, MILESTONES, MILESTONE_EVERY, BADGES, FLAWS, RULES, COMPANIONS, SET_LINKS } from './data.js';
+import { CHARS, TILES, TILE_BY_ID, MILESTONES, MILESTONE_EVERY, BADGES, FLAWS, RULES, COMPANIONS, SET_LINKS, ELEMENTS, ELEMENT_STEPS } from './data.js';
 
 // Okólnik „Wyjazd Integracyjny”: każdy zaczęty zestaw liczy się o 1 sztukę więcej.
 export function setCounts(tileIds, decree) {
@@ -20,6 +20,12 @@ export function elemCounts(tileIds, skills) {
   const c = {};
   for (const id of tileIds) { const t = TILE_BY_ID[id]; if (t) for (const g of (t.tags || [])) c[g] = (c[g] || 0) + 1; }
   for (const s of (skills || [])) for (const g of (SKILL_TAGS[s.id] || [])) c[g] = (c[g] || 0) + 1;
+  return c;
+}
+// Patch 1.3: liczniki żywiołów do progów 3 i 6 (ELEMENTS.t3/t6). plus = premia do najliczniejszego żywiołu (przy remisie pierwszy w kolejności ELEMENTS).
+export function elemTiers(tileIds, skills, plus = 0) {
+  const c = elemCounts(tileIds, skills);
+  if (plus > 0) { let top = null; for (const el of Object.keys(ELEMENTS)) if ((c[el] || 0) > 0 && (top === null || c[el] > c[top])) top = el; if (top) c[top] += plus; }
   return c;
 }
 // Stan powiązań zestawów i żywiołów (SET_LINKS): met = oba warunki spełnione, fixed = konflikt zdjęty mediatorem, on = działa.
@@ -99,8 +105,22 @@ export function heroStats(loadout, opt = {}) {
   if (lk['zboze-jajo']) add('coinFlat', 1);
   if (lk['zboze-rambo']) add('armor', Math.min(15, Math.floor((loadout.coins || 0) / 10)));
   if (lk['ogien-krew']) add('burnBleed', 25);
-  // Nagroda za specjalizację: 6+ znaczników jednego żywiołu (kafelki + umiejętności) daje +10% wszystkich statystyk.
-  if (!ch.noSets && Object.values(elemCounts(ids, loadout.skills)).some(n => n >= 6)) add('allPct', 10);
+  // Progi żywiołów (Patch 1.3): 3 znaczniki = szansa na status żywiołu, 6 = Mistrzostwo; 6 znaczników jednego żywiołu daje też +10% wszystkich statystyk.
+  const elc = ch.noSets ? {} : elemTiers(ids, loadout.skills, acc.elemPlus || 0);
+  for (const [el, E] of Object.entries(ELEMENTS)) { const n = elc[el] || 0; if (n >= ELEMENT_STEPS[0]) for (const f of E.t3.fx) add(f.k, f.v); if (n >= ELEMENT_STEPS[1]) for (const f of E.t6.fx) add(f.k, f.v); }
+  if (Object.values(elc).some(n => n >= ELEMENT_STEPS[1])) add('allPct', 10);
+  // Patch 1.3: powiązania nowych żywiołów
+  if (lk['prad-blot']) add('shockPct', -30);
+  if (lk['para-ogien']) { add('burnPct', -20); add('parMult', 100); }
+  if (lk['wiatr-jajo']) add('stuffPct', -20);
+  if (lk['prad-para']) add('przewMult', 50);
+  if (lk['prad-korpo']) add('naganaShock', 3);
+  if (lk['para-lod']) add('oblodPlus', 10);
+  if (lk['para-ziarno']) add('kielHeal', 3);
+  if (lk['wiatr-ogien']) add('podsPlus', 2);
+  if (lk['wiatr-trucizna']) add('rozsFull', 1);
+  if (lk['blot-ziarno']) add('coinFlat', 1);
+  if (lk['blot-krew']) add('mudBleed', 25);
   if (rb >= 2) add('atkPct', 20);
   if (zb >= 2) add('coinPct', 10);
   if (rs >= 2) add('burnPct', 25);
@@ -124,10 +144,18 @@ export function heroStats(loadout, opt = {}) {
   const xs = n => Math.max(0, n - 4);
   add('coinPct', 3 * xs(zb)); add('atkPct', 2 * xs(rb)); add('coinFlat', Math.min(3, xs(je)));
   add('burnPct', 3 * xs(rs)); add('startFrost', Math.min(3, xs(chl))); add('freeReroll', Math.floor(xs(kp) / 2));
+  // Patch 1.3: zestawy nowych żywiołów (progi 2/3/4/6 i Nadwyżka)
+  const ek = sc.elektryczne || 0, pa = sc.parowe || 0, wn = sc.wentylacyjne || 0, bl = sc.blotne || 0;
+  if (ek >= 2) add('shockPct', 25); if (ek >= 3) add('shockHit', 50); if (ek >= 4) { add('startShock', 2); add('shockChain', 1); } if (ek >= 6) add('storm', 200);
+  if (pa >= 2) add('wetPct', 2); if (pa >= 3) add('wetHit', 50); if (pa >= 4) add('startWet', 3); if (pa >= 6) add('wetHeal', 10);
+  if (wn >= 2) add('evade', 6); if (wn >= 3) add('draftHit', 30); if (wn >= 4) add('draftDodge', 2); if (wn >= 6) add('gale', 60);
+  if (bl >= 2) add('armor', 6); if (bl >= 3) add('mudHit', 30); if (bl >= 4) add('startMud', 3); if (bl >= 6) add('mudArmor', 1);
+  add('shockPct', 3 * xs(ek)); add('startWet', Math.min(3, xs(pa))); add('evade', xs(wn)); add('armor', 2 * xs(bl));
   const eggBase = has('jajko-na-twardo') ? 60 : has('tykajace-jajo') ? (je >= 2 ? 60 : 80) : 0;
   let egg = eggBase;
   if (egg && je >= 4) egg = Math.floor(egg * 75 / 100);
   if (egg && lk['jajo-lod']) egg = Math.floor(egg * 120 / 100);
+  if (egg && lk['wiatr-jajo']) egg = Math.floor(egg * 120 / 100);
 
   // Pacyfista nie wykonuje zwykłych ataków: szansa na Dziobnięcie staje się mocą umiejętności, żeby kafelki nie były martwe.
   if (acc.noAttack && acc.crit) { add('skillPow', acc.crit); acc.crit = 0; }
@@ -178,5 +206,16 @@ export function heroStats(loadout, opt = {}) {
     // postacie-wyzwania (sim.js)
     skillPow: acc.skillPow || 0, dodgeAtk: acc.dodgeAtk || 0, bleedKillHeal: acc.bleedKillHeal || 0, sanepid: acc.sanepid || 0, eggGrow: acc.eggGrow || 0, ramp: acc.ramp || 0,
     strike: acc.strike || 0, vsStun: acc.vsStun || 0, noAttack: !!acc.noAttack, dotPct: acc.dotPct || 0, compPow: acc.compPow || 0,
+    // Patch 1.3 „Żywioły”: szanse nałożenia statusów przy ataku, moc statusów, efekty zestawów i powiązań (sim.js)
+    shockHit: Math.min(100, acc.shockHit || 0), wetHit: Math.min(100, acc.wetHit || 0), draftHit: Math.min(100, acc.draftHit || 0), mudHit: Math.min(100, acc.mudHit || 0),
+    stuffHit: Math.min(100, acc.stuffHit || 0), seedHit: Math.min(100, acc.seedHit || 0), reprHit: Math.min(100, acc.reprHit || 0),
+    shockPct: acc.shockPct || 0, shockChain: Math.min(4, acc.shockChain || 0), wetPct: acc.wetPct || 0, draftPct: acc.draftPct || 0, mudPer: acc.mudPer || 0,
+    stuffPct: acc.stuffPct || 0, seedPct: acc.seedPct || 0, reprNeed: Math.min(2, acc.reprNeed || 0), reactPct: acc.reactPct || 0, eggStuff: acc.eggStuff || 0,
+    startShock: acc.startShock || 0, startWet: acc.startWet || 0, startDraft: acc.startDraft || 0, startMud: acc.startMud || 0,
+    shockThorns: acc.shockThorns || 0, mudThorns: acc.mudThorns || 0, draftDodge: acc.draftDodge || 0, mudArmor: acc.mudArmor || 0, wetHeal: acc.wetHeal || 0,
+    storm: acc.storm || 0, gale: acc.gale || 0,
+    parMult: acc.parMult || 0, przewMult: acc.przewMult || 0, naganaShock: acc.naganaShock || 0, oblodPlus: acc.oblodPlus || 0, kielHeal: acc.kielHeal || 0,
+    podsPlus: acc.podsPlus || 0, rozsFull: !!acc.rozsFull, mudBleed: acc.mudBleed || 0,
+    elems: elc,   // liczniki żywiołów (z premią najliczniejszego) do panelu bocznego
   };
 }

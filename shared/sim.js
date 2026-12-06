@@ -6,13 +6,17 @@
 // Każdy tick zostawia w this.ev listę zdarzeń do animacji. runFight(setup, inputs) puszcza całą walkę naraz.
 // Zasada: żadnego Math.random, Date ani funkcji trygonometrycznych.
 import { makeRng } from './rng.js';
-import { SKILLS, TILE_BY_ID, STATUS, REACTIONS, RULES, COMPANIONS } from './data.js';
-import { heroStats } from './stats.js';
+import { SKILLS, TILE_BY_ID, STATUS, REACTIONS, RULES, COMPANIONS, COUNTERS, ELEMENTS } from './data.js';
+import { heroStats, elemCounts } from './stats.js';
 
 export const MAX_TICKS = 900;      // 90 s
 export const FURY_FROM = 450;      // po 45 s wrogowie wpadają w Furię (Okólnik „Tryb Pilny”: setup.fury = 300)
 const fl = Math.floor;
 const has = (e, m) => !!e.mech && e.mech.includes(m);   // czy boss ma daną mechanikę (data.js → BOSSES.*.mech)
+// Patch 1.3: wszystkie statusy na wrogach (kolejność = kolejność ikonek) i te, które zadają obrażenia co sekundę.
+export const ST_KINDS = ['burn', 'frost', 'poison', 'bleed', 'shock', 'wet', 'draft', 'mud', 'stuff', 'seed', 'repr'];
+const DOT_KINDS = ['burn', 'poison', 'bleed', 'shock'];
+const TIMED = ['wet', 'draft', 'mud', 'stuff', 'seed', 'repr'];   // statusy bez obrażeń: wygasają po czasie
 
 export class Fight {
   constructor(setup) {
@@ -58,11 +62,18 @@ export class Fight {
     this.buffUntil = 0; this.buffDmg = 0; this.buffCrit = 0;  // Kogucia Pobudka
     this.dodgeBonus = 0; this.rampN = 0;   // Pan Jajeczko (adrenalina z uników) i Barista (rozgrzewka)
     this.noHealUntil = 0; this.noHealPct = 0; this.eggOffUntil = 0; this.counters = 0;   // kontry bossów: Nożyce Budżetowe (blokada leczenia), Wielka Patelnia (jaja)
+    // Patch 1.3 „Żywioły”
+    this.mistUntil = 0; this.mistHeal = 0;                    // Mgła z Kotłowni
+    this.fanUntil = 0; this.fanEvade = 0;                     // Wentylator Przemysłowy
+    this.mudArmUntil = 0; this.mudArm = 0; this.mudArmN = 0;  // Błotna Zbroja
+    this.nap = null; this.napUntil = 0;                       // Drzemka na Grzędzie
+    const ec = elemCounts(this.loadout.tiles, this.loadout.skills);
+    this.elemSt = Object.keys(ELEMENTS).filter(el => ec[el] > 0).map(el => ELEMENTS[el].st);   // Kurczak Żywiołak: statusy żywiołów z buildu
   }
 
   mk(e) {
     const o = { ...e, uid: ++this.uid, idleUntil: e.idle || 0, maxHp: e.hp, baseArmor: e.armor, acc: 0, stunUntil: 0, windup: null, nextSpec: e.spec ? e.spec.every : 0,
-      dead: false, aspdPct: 100, burn: 0, burnT: 0, frost: 0, frostT: 0, poison: 0, poisonT: 0, bleed: 0, bleedT: 0, frozenUntil: 0, resist: e.resist || null, p2: false, p3: false, shield: e.shield ? fl(e.hp * e.shield / 100) : 0, shieldHits: e.shieldHits || 0 };
+      dead: false, aspdPct: 100, burn: 0, burnT: 0, frost: 0, frostT: 0, poison: 0, poisonT: 0, bleed: 0, bleedT: 0, frozenUntil: 0, shock: 0, shockT: 0, wet: 0, wetT: 0, draft: 0, draftT: 0, mud: 0, mudT: 0, stuff: 0, stuffT: 0, seed: 0, seedT: 0, repr: 0, reprT: 0, resist: e.resist || null, p2: false, p3: false, shield: e.shield ? fl(e.hp * e.shield / 100) : 0, shieldHits: e.shieldHits || 0 };
     if (o.audit) o.nextAudit = o.audit;
     if (has(o, 'summon')) o.nextSummon = fl(o.summon.every * 2 / 3);
     if (has(o, 'plucker')) o.nextSkub = 1e9;
@@ -79,7 +90,7 @@ export class Fight {
     if (d) e.stunUntil = Math.max(e.stunUntil, this.tick + (e.boss ? fl(d / 2) : d));
   }
   // Statusy na starcie walki (zestawy Rosołowe i Chłodnicze).
-  enterStatus(e) { if (this.S.startBurn) this.applyStatus(e, 'burn', this.S.startBurn); if (this.S.startFrost) this.applyStatus(e, 'frost', this.S.startFrost); }
+  enterStatus(e) { const S = this.S; if (S.startBurn) this.applyStatus(e, 'burn', S.startBurn); if (S.startFrost) this.applyStatus(e, 'frost', S.startFrost); if (S.startShock) this.applyStatus(e, 'shock', S.startShock); if (S.startWet) this.applyStatus(e, 'wet', S.startWet); if (S.startDraft) this.applyStatus(e, 'draft', S.startDraft); if (S.startMud) this.applyStatus(e, 'mud', S.startMud); }
   // Wchodzi kolejna fala: wróg dostaje zegary względem bieżącego ticku i chwilę nie atakuje.
   spawn(def) {
     const o = this.mk({ ...def, arrive: 0 });
@@ -120,7 +131,7 @@ export class Fight {
     if (t.evade && this.rng.int(100) < t.evade) { this.push({ k: 'miss', to: t.uid }); return 0; }
     if (kind === 'atk' && this.tick < this.heroBlindUntil && this.rng.int(100) < this.heroBlindPct) { this.push({ k: 'miss', to: t.uid }); return 0; }   // Szef Nocnej Zmiany: oślepienie
     let raw = fl(this.S.atk * pct / 100);
-    raw = fl(raw * (100 + this.skillBonus +(this.S.overtime && this.tick >= 200 ? this.S.overtime : 0) + (this.S.vsCold && (t.frost > 0 || this.tick < t.frozenUntil) ? this.S.vsCold : 0) + (this.S.vsBurn && t.burn > 0 ? this.S.vsBurn : 0) + (this.tick < this.dmgUntil ? this.dmgBonus : 0) + (this.tick < this.buffUntil ? this.buffDmg : 0) + (this.tick < (t.vulnUntil || 0) ? t.vulnPct : 0) + this.dodgeBonus + (this.S.vsStun && (this.tick < t.stunUntil || this.tick < t.frozenUntil) ? this.S.vsStun : 0) + (this.S.sanepid && t.poison >= 5 ? this.S.sanepid : 0)) / 100);
+    raw = fl(raw * (100 + this.skillBonus +(this.S.overtime && this.tick >= 200 ? this.S.overtime : 0) + (this.S.vsCold && (t.frost > 0 || this.tick < t.frozenUntil) ? this.S.vsCold : 0) + (this.S.vsBurn && t.burn > 0 ? this.S.vsBurn : 0) + (this.tick < this.dmgUntil ? this.dmgBonus : 0) + (this.tick < this.buffUntil ? this.buffDmg : 0) + (this.tick < (t.vulnUntil || 0) ? t.vulnPct : 0) + this.dodgeBonus + (this.S.vsStun && (this.tick < t.stunUntil || this.tick < t.frozenUntil) ? this.S.vsStun : 0) + (this.S.sanepid && t.poison >= 5 ? this.S.sanepid : 0) + (t.seed > 0 ? t.seed * (STATUS.seed.vuln + this.S.seedPct) : 0)) / 100);
     let crit = false;
     if (t.brittle) { t.brittle = false; crit = true; raw = fl(raw * this.S.critMult / 100); }   // Kruchość: trafienie zawsze jest mocnym dziobnięciem
     else if (canCrit || (this.S.skillCrit && this.inSkill)) {
@@ -130,7 +141,9 @@ export class Fight {
       if (forced || this.rng.int(100) < this.S.crit + (this.tick < this.buffUntil ? this.buffCrit : 0)) { crit = true; if (!forced) this.critHits++; raw = fl(raw * this.S.critMult / 100); }
     }
     if (crit && this.tick < (t.helmUntil || 0)) { raw = fl(raw * 100 / this.S.critMult); crit = false; }   // Kask Ochronny
-    let d = Math.max(1, fl(raw * 100 / (100 + Math.max(0, t.armor))));
+    let arm = Math.max(0, t.armor - (t.mud > 0 ? t.mud * (STATUS.mud.armor + this.S.mudPer) : 0));   // Oblepienie zbija Pancerz
+    if (this.tick < (t.superUntil || 0)) arm = fl(arm / 2);   // Nadprzewodnictwo
+    let d = Math.max(1, fl(raw * 100 / (100 + arm)));
     if (t.shieldHits > 0) { t.shieldHits--; this.push({ k: 'shield', to: t.uid }); return 0; }
     if (t.shield > 0) { const a = Math.min(t.shield, d); t.shield -= a; d -= a; this.push({ k: 'shieldhit', to: t.uid, d: a }); if (d <= 0) return a; }
     t.hp -= d; this.dealt += d; if (d > this.maxHit) this.maxHit = d;
@@ -146,11 +159,29 @@ export class Fight {
       if (this.tick < this.igniteUntil) this.applyStatus(t, 'burn', this.igniteN);   // Podpałka
       if (this.S.firstFrost && !this.ffDone) { this.ffDone = true; this.applyStatus(t, 'frost', this.S.firstFrost); }   // Szron Poranny
       if (this.S.cleave && this.rng.int(100) < this.S.cleave) for (const x of this.alive()) if (x !== t) this.heroHit(x, 40, false, 'cleave');   // Kombajn Zbożowy
+      this.hitStatuses(t);   // Patch 1.3: statusy nowych żywiołów
+    } else if (this.S.noAttack && this.inSkill && kind !== 'cleave' && !t.dead) {   // Pacyfista nie atakuje: szanse „przy ataku” działają przy trafieniach umiejętności
+      const S = this.S;
+      if (S.burnHit && this.rng.int(100) < S.burnHit) this.applyStatus(t, 'burn', 1);
+      if (S.frostHit && this.rng.int(100) < S.frostHit) this.applyStatus(t, 'frost', 1);
+      if (S.poisonHit && this.rng.int(100) < S.poisonHit) this.applyStatus(t, 'poison', 1);
+      this.hitStatuses(t);
     }
     if (t.hp <= 0) this.kill(t);
     return d;
   }
 
+  // Patch 1.3: szanse nałożenia statusów nowych żywiołów (losowania tylko dla posiadanych szans, kolejność stała).
+  hitStatuses(t) {
+    const S = this.S;
+    if (S.shockHit && this.rng.int(100) < S.shockHit) this.applyStatus(t, 'shock', 1);
+    if (S.wetHit && this.rng.int(100) < S.wetHit) this.applyStatus(t, 'wet', 1);
+    if (S.draftHit && this.rng.int(100) < S.draftHit) this.applyStatus(t, 'draft', 1);
+    if (S.mudHit && this.rng.int(100) < S.mudHit) this.applyStatus(t, 'mud', 1);
+    if (S.stuffHit && this.rng.int(100) < S.stuffHit) this.applyStatus(t, 'stuff', 1);
+    if (S.seedHit && this.rng.int(100) < S.seedHit) this.applyStatus(t, 'seed', 1);
+    if (S.reprHit && this.rng.int(100) < S.reprHit) this.applyStatus(t, 'repr', 1);
+  }
   // ---------- efekty statusowe ----------
   // Nakłada n stosów efektu (burn|frost|poison|bleed) na wroga. Zwraca true, jeśli coś nałożono.
   applyStatus(t, kind, n) {
@@ -174,6 +205,17 @@ export class Fight {
         if (S.shatter) for (const e of this.alive()) this.heroHit(e, S.shatter, false, 'shatter');
       }
       this.react(t, kind);
+      return true;
+    }
+    if (kind === 'repr') {   // Upomnienie: przy need stosach Nagana (ogłuszenie, stosy od zera)
+      t.repr += n; t.reprT = until;
+      this.react(t, kind);
+      const need = Math.max(1, def.need - (S.reprNeed || 0));
+      if (!t.dead && t.repr >= need) {
+        t.repr = 0; this.push({ k: 'nagana', uid: t.uid });
+        this.stunOne(t, t.boss ? fl(def.stun / 2) : def.stun);
+        if (S.naganaShock) this.applyStatus(t, 'shock', S.naganaShock);   // Kable w Open Space
+      }
       return true;
     }
     const max = def.max + (kind === 'bleed' ? (S.bleedMax || 0) + this.bleedExtra : kind === 'burn' ? (S.burnMax || 0) : 0);
@@ -201,14 +243,69 @@ export class Fight {
         this.heroHit(t, fl(Math.min(R.max, R.per * stacks) * (100 + (this.S.szokMult || 0)) / 100), false, 'szok');
       } else if (R.id === 'goraczka') t.feverUntil = this.tick + R.dur + (this.S.feverPlus || 0);
       else if (R.id === 'kruchosc') t.brittle = true;
+      else this.react13(t, R);
       if (t.dead) return;
     }
+  }
+  // Patch 1.3: reakcje nowych żywiołów. Siła obrażeń reakcji rośnie z reactPct (Katalizator, Sauna, Burza w Szklance).
+  rpct(p) { return fl(p * (100 + (this.S.reactPct || 0)) / 100); }
+  react13(t, R) {
+    const S = this.S, tick = this.tick, boss = !!t.boss;
+    switch (R.id) {
+      case 'przewodzenie': {
+        const stacks = t.wet + t.shock, p = this.rpct(fl(Math.min(R.max, R.per * stacks) * (100 + (S.przewMult || 0)) / 100));
+        const wetOthers = this.alive().filter(x => x !== t && x.wet > 0);
+        t.wet = 0;
+        this.heroHit(t, p, false, 'przewodzenie');
+        for (const x of wetOthers) { this.push({ k: 'arc', from: t.uid, to: x.uid }); this.heroHit(x, fl(p / 2), false, 'przewodzenie'); x.wet = 0; }
+        break;
+      }
+      case 'parowanie': {
+        const stacks = t.wet + t.burn; t.wet = 0; t.burn = fl(t.burn / 2);
+        this.heroHit(t, this.rpct(fl(Math.min(R.max, R.per * stacks) * (100 + (S.parMult || 0)) / 100)), false, 'parowanie');
+        const was = tick < this.blindUntil ? (this.blindPct || 0) : 0;
+        this.blindUntil = Math.max(this.blindUntil, tick + R.dur); this.blindPct = Math.max(was, R.blind);
+        break;
+      }
+      case 'oblodzenie': t.wet = 0; this.freezeFor(t, R.dur + (S.oblodPlus || 0)); break;
+      case 'nadprzewodnictwo': t.superUntil = tick + R.dur; break;
+      case 'podsycenie': {
+        const n = R.n + (S.podsPlus || 0);
+        this.applyStatus(t, 'burn', n);
+        for (const x of this.alive()) if (x !== t) this.applyStatus(x, 'burn', R.spread + fl((S.podsPlus || 0) / 2));
+        break;
+      }
+      case 'rozsiewanie': {
+        const n = S.rozsFull ? t.poison : fl(t.poison * R.pct / 100);
+        if (n > 0) for (const x of this.alive()) if (x !== t) this.applyStatus(x, 'poison', n);
+        break;
+      }
+      case 'garnek': t.mud = 0; this.stunOne(t, boss ? fl(R.dur / 2) : R.dur); t.vulnUntil = tick + R.dur; t.vulnPct = R.vuln; break;
+      case 'bagno': t.bogUntil = tick + R.dur; break;
+      case 'sadzone': {
+        const n = t.stuff; t.stuff = 0;
+        const p = this.rpct(fl(n * R.per * (100 + (S.stuffPct || 0)) / 100));
+        this.push({ k: 'boom', uid: t.uid });
+        for (const x of this.alive()) this.heroHit(x, p, false, 'sadzone');
+        break;
+      }
+      case 'kielkowanie': this.stunOne(t, boss ? fl(R.dur / 2) : R.dur); this.heal(fl(S.maxHp * (R.heal + (S.kielHeal || 0)) / 100)); break;
+      case 'l4': this.stunOne(t, boss ? fl(R.dur / 2) : R.dur); if (t.poison > 0) this.applyStatus(t, 'poison', t.poison); break;
+      default: break;
+    }
+  }
+  // Faszerowanie: wybuch farszu (śmierć nosiciela albo Przedwczesny Wylęg). pct = % Ataku na stos.
+  stuffBoom(t, n, per) {
+    if (n <= 0) return;
+    const p = fl(n * per * (100 + (this.S.stuffPct || 0)) / 100);
+    this.push({ k: 'boom', uid: t.uid });
+    for (const x of this.alive()) if (x !== t) this.heroHit(x, p, false, 'stuff');
   }
   // Obrażenia jednego stosu na sekundę.
   dotPer(kind) {
     const S = this.S;
     if (kind === 'bleed') return fl((S.bleed + fl(S.atk * STATUS.bleed.per / 100)) * (100 + (S.dotPct || 0)) / 100);
-    const bonus = (kind === 'burn' ? (S.burnPct || 0) : (S.poisonPct || 0)) + (S.dotPct || 0);
+    const bonus = (kind === 'burn' ? (S.burnPct || 0) : kind === 'shock' ? (S.shockPct || 0) : (S.poisonPct || 0)) + (S.dotPct || 0);
     const d = Math.max(1, fl(S.atk * STATUS[kind].per * (100 + bonus) / 10000));
     return kind === 'burn' && this.decree === 'oszczednosci' ? Math.max(1, fl(d / 2)) : d;
   }
@@ -216,16 +313,24 @@ export class Fight {
     for (const e of this.enemies) {
       if (e.dead) continue;
       if (e.frost && this.tick > e.frostT) e.frost = 0;
-      for (const kind of ['burn', 'poison', 'bleed']) {
+      for (const kind of TIMED) if (e[kind] && this.tick > e[kind + 'T']) e[kind] = 0;
+      for (const kind of DOT_KINDS) {
         if (!e[kind] || e.dead) continue;
         if (this.tick > e[kind + 'T']) { e[kind] = 0; continue; }
         if (e.immune) continue;
         let d = e[kind] * this.dotPer(kind);
-        if (kind !== 'burn' && this.tick < (e.feverUntil || 0)) d = fl(d * (100 + REACTIONS.goraczka.pct) / 100);   // Gorączka
+        if ((kind === 'poison' || kind === 'bleed') && this.tick < (e.feverUntil || 0)) d = fl(d * (100 + REACTIONS.goraczka.pct) / 100);   // Gorączka
         if (kind === 'bleed' && this.S.burnBleed && e.burn > 0) d = fl(d * (100 + this.S.burnBleed) / 100);   // Krwawy Rosół
+        if (kind === 'bleed' && this.S.mudBleed && e.mud > 0) d = fl(d * (100 + this.S.mudBleed) / 100);   // Wojna Okopowa
+        if (kind === 'shock' && this.tick < (e.superUntil || 0)) d *= 2;   // Nadprzewodnictwo
         e.hp -= d; this.dealt += d; if (kind === 'burn') this.burnDealt += d;
         this.push({ k: 'hit', to: e.uid, d, crit: false, kind });
         if (kind === 'burn' && this.S.burnHeal) this.heal(fl(e.burn * this.S.burnHeal / 10));
+        if (kind === 'shock') {   // iskra: kolejni żywi wrogowie (w kolejności planszy) dostają połowę
+          const others = this.enemies.filter(x => x !== e && !x.dead && !x.immune).slice(0, 1 + (this.S.shockChain || 0));
+          const dd = Math.max(1, fl(d * STATUS.shock.chain / 100));
+          for (const x of others) { this.push({ k: 'arc', from: e.uid, to: x.uid }); x.hp -= dd; this.dealt += dd; this.push({ k: 'hit', to: x.uid, d: dd, crit: false, kind: 'shock' }); if (x.hp <= 0) this.kill(x); }
+        }
         if (e.hp <= 0) this.kill(e);
       }
       // Garnek Ciśnieniowy: wróg z 8+ stosami Oparzenia wybucha
@@ -246,6 +351,7 @@ export class Fight {
     if (t.burn > 0 && this.S.burnSpread) { const nx = this.enemies.find(e => !e.dead && !e.immune); if (nx) this.applyStatus(nx, 'burn', Math.max(1, fl(t.burn * this.S.burnSpread / 100))); }   // Wywar Dnia
     if (t.poison > 0) { const nx = this.enemies.find(e => !e.dead && !e.immune); if (nx) this.applyStatus(nx, 'poison', Math.max(1, fl(t.poison * (STATUS.poison.spread + (this.S.spreadPct || 0)) / 100))); }
     if (this.tick < (t.feverUntil || 0)) for (const x of this.alive()) if (!x.immune) this.applyStatus(x, 'poison', REACTIONS.goraczka.spread);   // Gorączka przechodzi
+    if (t.stuff > 0) { const n = t.stuff; t.stuff = 0; this.stuffBoom(t, n, STATUS.stuff.per); }   // Faszerowanie: wybuch farszu
     if (t.explode && this.hp > 0 && !this.over) { this.push({ k: 'boom', uid: t.uid }); this.enemyHit(t, t.explode); }
   }
 
@@ -534,6 +640,143 @@ export class Fight {
         this.push({ k: 'overdrive' });
         break;
       }
+      // ----- Patch 1.3 „Żywioły” -----
+      case 'iskra': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct), false, 'iskra');
+        if (!t.dead) this.applyStatus(t, 'shock', m === 1 ? 5 : def.n);
+        if (m === 2) this.stunOne(t, 10);
+        break;
+      }
+      case 'paralizator': {
+        const al = this.alive(); if (!al.length) break;
+        for (const t of (m === 2 ? al.slice(0, 2) : [this.target()])) {
+          if (!t || t.dead) continue;
+          this.heroHit(t, P(def.pct + 20 * t.shock), false, 'paralizator');
+          if (!t.dead && !t.immune) { const d = m === 1 ? 25 : def.dur; this.stunOne(t, t.boss ? fl(d / 2) : d); }
+        }
+        break;
+      }
+      case 'wyladowanie': {
+        const per = P(m === 1 ? 50 : def.pct);
+        for (const e of alive) {
+          if (e.dead) continue;
+          const n = e.shock; e.shock = 0;
+          this.heroHit(e, Math.max(P(40), per * n), false, 'wyladowanie');
+          if (m === 2 && !e.dead) this.applyStatus(e, 'shock', 2);
+        }
+        break;
+      }
+      case 'prysznic': {
+        const t = this.target(); if (!t) break;
+        for (const e of (m === 1 ? alive : [t])) this.applyStatus(e, 'wet', def.n);
+        this.applyStatus(t, 'burn', m === 2 ? 3 : 1);
+        this.heal(fl(this.S.maxHp * P(def.pct) / 100));
+        break;
+      }
+      case 'szybkowar': {
+        const t = this.target(); if (!t) break;
+        t.cooker = { at: tick + (m === 1 ? 15 : def.dur), pct: P(m === 2 ? 300 : def.pct) };
+        this.push({ k: 'cooker', uid: t.uid, end: t.cooker.at });
+        break;
+      }
+      case 'mgla':
+        this.blindUntil = Math.max(this.blindUntil, tick + P(def.dur)); this.blindPct = m === 1 ? 55 : def.pct;
+        this.mistUntil = tick + P(def.dur); this.mistHeal = m === 2 ? 3 : 0;
+        for (const e of alive) this.applyStatus(e, 'wet', 1);
+        break;
+      case 'wentylator':
+        for (const e of alive) { this.applyStatus(e, 'draft', m === 1 ? 5 : def.n); if (m === 2) this.applyStatus(e, 'frost', 2); }
+        this.fanUntil = tick + P(def.dur); this.fanEvade = def.pct;
+        break;
+      case 'trzepot': {
+        const n = m === 1 ? 10 : def.hits;
+        for (let i = 0; i < n; i++) {
+          const al = this.alive(); if (!al.length) break;
+          const t = al[this.rng.int(al.length)];
+          this.heroHit(t, P(m === 2 ? 45 : def.pct), false, 'trzepot');
+          if (!t.dead) this.applyStatus(t, 'draft', 1);
+        }
+        break;
+      }
+      case 'przeciag': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct + 50 * t.draft), false, 'przeciag');
+        for (const e of (m === 2 ? this.alive() : [t])) {
+          if (e.dead) continue;
+          e.pauseUntil = Math.max(e.pauseUntil || 0, tick) + def.dur; this.push({ k: 'gust', uid: e.uid });
+          if (e.windup) { e.windup = null; e.nextSpec = tick + def.dur + (e.spec ? e.spec.every : 0); this.push({ k: 'break', uid: e.uid }); }
+        }
+        if (m === 1 && !t.dead) this.stunOne(t, 10);
+        break;
+      }
+      case 'kaluza': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct), false, 'kaluza');
+        if (m === 1) for (const e of this.alive()) this.applyStatus(e, 'mud', 2);
+        if (!t.dead) this.applyStatus(t, 'mud', m === 2 ? 5 : def.n);
+        break;
+      }
+      case 'gnojowka':
+        for (const e of alive) {
+          this.heroHit(e, P(def.pct), false, 'gnojowka');
+          if (e.dead) continue;
+          this.applyStatus(e, 'mud', m === 1 ? 4 : def.n); this.applyStatus(e, 'poison', m === 2 ? 3 : 1);
+        }
+        break;
+      case 'zbroja': this.mudArmUntil = tick + P(def.dur); this.mudArm = P(m === 1 ? 25 : def.pct); this.mudArmN = m === 2 ? 2 : def.n; this.push({ k: 'mudarmor', until: this.mudArmUntil }); break;
+      case 'siew': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(m === 2 ? 140 : def.pct), false, 'siew');
+        if (m === 1) for (const e of this.alive()) this.applyStatus(e, 'seed', 2);
+        if (!t.dead) this.applyStatus(t, 'seed', def.n);
+        break;
+      }
+      case 'kombajn':
+        for (const e of alive) this.heroHit(e, P((m === 1 ? 150 : def.pct) + (e.seed > 0 ? 40 : 0)), false, 'kombajn');
+        if (m === 2) stunAll(7);
+        break;
+      case 'kanapka': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct), false, 'kanapka');
+        if (t.dead) break;
+        this.applyStatus(t, 'poison', m === 2 ? 6 : def.n);
+        if (m === 1) this.applyStatus(t, 'stuff', 2);
+        break;
+      }
+      case 'kichniecie': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct), false, 'kichniecie');
+        if (t.dead) break;
+        if (t.poison > 0) this.applyStatus(t, 'poison', t.poison * (m === 2 ? 2 : 1));
+        for (const e of (m === 1 ? this.alive() : [t])) this.applyStatus(e, 'draft', def.n);
+        break;
+      }
+      case 'nadziewarka': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(def.pct), false, 'nadziewarka');
+        if (t.dead) break;
+        this.applyStatus(t, 'stuff', m === 1 ? 5 : def.n);
+        if (m === 2) this.applyStatus(t, 'burn', 2);
+        break;
+      }
+      case 'wyleg': {
+        const t = this.target(); if (!t) break;
+        const per = P(m === 2 ? 50 : def.pct);
+        for (const e of (m === 1 ? this.alive() : [t])) { if (e.dead) continue; const n = e.stuff; e.stuff = 0; this.stuffBoom(e, n, per); }
+        if (!t.dead) this.applyStatus(t, 'stuff', def.n);
+        break;
+      }
+      case 'drzemka':
+        this.napUntil = tick + 15; this.nap = { at: tick + 15, heal: P(m === 1 ? 40 : def.pct), haste: m === 2 ? 60 : 30, dur: def.dur };
+        this.push({ k: 'nap', until: this.napUntil });
+        break;
+      case 'zywiolak': {
+        const t = this.target(); if (!t) break;
+        this.heroHit(t, P(m === 2 ? 160 : def.pct), false, 'zywiolak');
+        for (const st of this.elemSt) { if (t.dead) break; this.applyStatus(t, st, m === 1 ? 3 : def.n); }
+        break;
+      }
     } };
     run(alive);
     if (s.id !== 'echo' && !this.over && (this.echoLeft > 0 || this.tick < this.echoUntil)) {   // Kurze Echo: drugi raz za darmo
@@ -583,16 +826,21 @@ export class Fight {
     if (this.tick < this.invulnUntil) { this.push({ k: 'block', from: e.uid }); if (this.unikKontra) this.heroHit(e, 100, false, 'kontra'); return; }
     if (this.parasol > 0) { this.parasol--; this.push({ k: 'block', from: e.uid }); return; }
     if (this.tick < this.blindUntil && this.rng.int(100) < this.blindPct) { this.push({ k: 'dodge', from: e.uid }); return; }
-    if (this.S.evade && this.rng.int(100) < this.S.evade) { this.push({ k: 'dodge', from: e.uid }); if (this.S.dodgeAtk) this.dodgeBonus = Math.min(50, this.dodgeBonus + this.S.dodgeAtk); return; }
+    if (this.S.evade && this.rng.int(100) < this.S.evade) { this.push({ k: 'dodge', from: e.uid }); if (this.S.dodgeAtk) this.dodgeBonus = Math.min(50, this.dodgeBonus + this.S.dodgeAtk); if (this.S.draftDodge && !e.dead) this.applyStatus(e, 'draft', this.S.draftDodge); return; }
     if (this.tick < this.coffeeEvadeUntil && this.rng.int(100) < this.coffeeEvade) { this.push({ k: 'dodge', from: e.uid }); return; }   // Przerwa Kawowa
+    if (this.tick < this.fanUntil && this.rng.int(100) < this.fanEvade) { this.push({ k: 'dodge', from: e.uid }); return; }   // Wentylator Przemysłowy
+    if (e.draft > 0 && this.rng.int(100) < e.draft * (STATUS.draft.miss + this.S.draftPct)) { this.push({ k: 'dodge', from: e.uid }); return; }   // Zawianie: cios wroga chybia
     let pct = 100 + this.furyExtra();
     if (has(e, 'tyrant') && e.p3) pct += 2 * fl((this.tick - e.p3At) / 10);
     let raw = fl(e.atk * mult / 100);
     raw = fl(raw * pct / 100);
+    if (e.wet > 0) raw = fl(raw * (100 - Math.min(60, e.wet * (STATUS.wet.weak + this.S.wetPct))) / 100);   // Zmoczenie: słabsze ciosy
     let crit = false;
     if (e.crit && this.rng.int(100) < e.crit) { crit = true; raw = fl(raw * 150 / 100); }
     const lid = this.S.burnArmor ? Math.min(12, this.enemies.reduce((a, x) => a + (x.dead ? 0 : x.burn), 0)) * this.S.burnArmor : 0;   // Tłusta Pokrywka
-    const arm = this.tick < (e.pierceUntil || 0) ? fl(this.S.armor * (100 - e.pierce) / 100) : this.S.armor;   // Wiertło Dyrektora
+    const mudA = this.S.mudArmor ? Math.min(20, this.enemies.reduce((a, x) => a + (x.dead ? 0 : x.mud), 0) * this.S.mudArmor) : 0;   // Gliniana Twierdza
+    const baseArm = this.S.armor + mudA + (this.tick < this.mudArmUntil ? this.mudArm : 0);   // Błotna Zbroja
+    const arm = this.tick < (e.pierceUntil || 0) ? fl(baseArm * (100 - e.pierce) / 100) : baseArm;   // Wiertło Dyrektora
     let d = Math.max(1, fl(raw * 100 / (100 + arm + lid)));
     if (this.S.frostWeak && (e.frost > 0 || this.tick < e.frozenUntil)) d = Math.max(1, fl(d * (100 - this.S.frostWeak) / 100));   // Lodowa Spódnica
     const kontra = this.tick < this.kontraUntil;
@@ -609,6 +857,9 @@ export class Fight {
     this.push({ k: 'hurt', from: e.uid, d, crit });
     if (this.S.frostThorns && !e.dead) this.applyStatus(e, 'frost', this.S.frostThorns);
     if (this.tick < this.thornFireUntil && !e.dead) this.applyStatus(e, 'burn', this.thornFireN);   // Kocioł Zemsty
+    if (this.S.shockThorns && !e.dead) this.applyStatus(e, 'shock', this.S.shockThorns);   // Pastuch Elektryczny
+    if (this.S.mudThorns && !e.dead) this.applyStatus(e, 'mud', this.S.mudThorns);   // Maseczka Błotna
+    if (this.tick < this.mudArmUntil && !e.dead) this.applyStatus(e, 'mud', this.mudArmN);   // Błotna Zbroja
     if (e.steal && !this.S.noSteal && this.stolenBy(e) < e.steal.max) { this.stolen += e.steal.n; e.stole = (e.stole || 0) + e.steal.n; this.push({ k: 'steal', from: e.uid }); }
     if (e.slow) { this.slowUntil = this.tick + e.slow.ticks; }
     if (kontra && this.hp > 0) this.heroHit(e, this.kontraPct, false, 'kontra');
@@ -674,7 +925,7 @@ export class Fight {
       case 'nozyce': this.noHealUntil = until; this.noHealPct = c.pct || 70; break;
       case 'cisza': for (const s of this.skills) s.blockedUntil = Math.max(s.blockedUntil, until); break;
       case 'omlet': this.eggOffUntil = until; break;
-      default: break;
+      default: { const st = COUNTERS[c.id] && COUNTERS[c.id].st; if (st) { e.noUntil[st] = until; clear(st); } break; }
     }
     // pomocnicy: wchodzą od razu (do 8 żywych pomocników naraz)
     const m = this.setup.minion;
@@ -741,7 +992,7 @@ export class Fight {
     if (e.boss) this.bossAct(e);
     if (e.audit && this.tick >= e.nextAudit) {
       e.nextAudit = this.tick + e.audit; e.shieldHits += 2;
-      for (const x of this.alive()) { x.burn = 0; x.frost = 0; x.poison = 0; x.bleed = 0; }
+      for (const x of this.alive()) for (const k of ST_KINDS) x[k] = 0;
       this.push({ k: 'audit', uid: e.uid });
     }
     if (e.windup) {
@@ -753,7 +1004,8 @@ export class Fight {
     }
     if (e.spec && this.tick >= e.nextSpec) { e.windup = { end: this.tick + e.spec.windup }; this.push({ k: 'telegraph', uid: e.uid, end: e.windup.end }); return; }
     const smoked = (this.tick < (e.smokeUntil || 0) ? 100 - RULES.smokeSlow : 100) * (this.S.sanepid && e.poison >= 5 ? 80 : 100) / 100;   // Chmura Dymu; Sanepid: zamknięty wróg -20% szybkości   // Chmura Dymu (dla pozostałych postaci mnożnik 100% nic nie zmienia)
-    e.acc += fl(fl(fl(e.aspd * e.aspdPct / 100) * (100 - Math.min(60, e.frost * (STATUS.frost.slow + (this.S.frostSlow || 0)))) / 100) * smoked / 100);
+    const bog = this.tick < (e.bogUntil || 0) ? 100 - REACTIONS.bagno.slow : 100;   // Bagno
+    e.acc += fl(fl(fl(fl(e.aspd * e.aspdPct / 100) * (100 - Math.min(60, e.frost * (STATUS.frost.slow + (this.S.frostSlow || 0)) + e.mud * STATUS.mud.slow)) / 100) * smoked / 100) * bog / 100);
     while (e.acc >= 1000 && !this.over && !e.dead) { e.acc -= 1000; this.enemyHit(e, 100); }
   }
 
@@ -774,6 +1026,21 @@ export class Fight {
       }
     }
     if (this.coffee && t >= this.coffee.at) { this.heal(this.coffee.n); this.coffee = null; this.push({ k: 'coffee2' }); }
+    // Patch 1.3: Szybkowar (wybuch po czasie), koniec Drzemki, piorun Wysokiego Napięcia, Huragan
+    for (const e of this.enemies) {
+      if (e.dead || !e.cooker || t < e.cooker.at) continue;
+      const ck = e.cooker; e.cooker = null; this.push({ k: 'cookerboom', uid: e.uid });
+      this.inSkill = true; this.heroHit(e, ck.pct + Math.min(200, 40 * e.wet), false, 'szybkowar'); this.inSkill = false;
+    }
+    if (this.nap && t >= this.nap.at) { const n = this.nap; this.nap = null; this.heal(fl(this.S.maxHp * n.heal / 100)); this.soupUntil = t + n.dur; this.soupPct = n.haste; this.push({ k: 'wake' }); }
+    if (this.S.storm && t % 50 === 49) {
+      const al = this.alive();
+      if (al.length) { const tg = al.reduce((a, x) => x.hp > a.hp ? x : a, al[0]); this.push({ k: 'storm', uid: tg.uid }); this.heroHit(tg, this.S.storm, false, 'storm'); if (!tg.dead) this.applyStatus(tg, 'shock', 3); }
+    }
+    if (this.S.gale && t % 60 === 59 && this.alive().length) {
+      this.push({ k: 'gale' });
+      for (const x of this.alive()) { this.heroHit(x, this.S.gale, false, 'gale'); if (!x.dead) x.pauseUntil = Math.max(x.pauseUntil || 0, t) + 5; }
+    }
     for (const e of this.enemies) if (has(e, 'guarded')) e.immune = this.enemies.some(g => g.guard && !g.dead);
     if (t === this.furyFrom) {
       this.push({ k: 'fury' });
@@ -792,6 +1059,8 @@ export class Fight {
     if (t % 10 === 9) {
       this.regAcc += this.S.regen; const rg = fl(this.regAcc / 10); this.regAcc -= rg * 10; this.heal(rg);   // regeneracja w dziesiątych częściach Życia na sekundę
       if (this.tick < this.hotUntil) this.heal(fl(this.S.maxHp * this.hotPct / 100));   // Kurze Pogotowie
+      if (this.tick < this.mistUntil) { for (const x of this.alive()) this.applyStatus(x, 'wet', 1); if (this.mistHeal) this.heal(fl(this.S.maxHp * this.mistHeal / 100)); }   // Mgła z Kotłowni
+      if (this.S.wetHeal) { const nw = this.alive().filter(x => x.wet > 0).length; if (nw) this.heal(Math.max(1, fl(this.S.maxHp * this.S.wetHeal * nw / 1000))); }   // Sauna (Parowe 6)
       this.dots();
       for (const e of this.enemies) if (!e.dead && e.regenPct && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + Math.max(1, fl(e.maxHp * e.regenPct / 100)));
       if (this.hburn) {
@@ -805,7 +1074,7 @@ export class Fight {
       const tg = this.target();
       if (tg) {
         this.push({ k: 'egg' });
-        for (const x of (this.S.eggAll ? this.alive() : [tg])) { this.heroHit(x, fl(120 * (100 + Math.min(60, (this.S.eggGrow || 0) * (this.loadout.floors | 0))) / 100), false, 'egg'); if (this.S.eggPoison) this.applyStatus(x, 'poison', this.S.eggPoison); if (this.S.eggBurn) this.applyStatus(x, 'burn', this.S.eggBurn); } if (this.S.eggHeal) this.heal(fl(this.S.maxHp * this.S.eggHeal / 100)); }
+        for (const x of (this.S.eggAll ? this.alive() : [tg])) { this.heroHit(x, fl(120 * (100 + Math.min(60, (this.S.eggGrow || 0) * (this.loadout.floors | 0))) / 100), false, 'egg'); if (this.S.eggPoison) this.applyStatus(x, 'poison', this.S.eggPoison); if (this.S.eggBurn) this.applyStatus(x, 'burn', this.S.eggBurn); if (this.S.eggStuff && !x.dead) this.applyStatus(x, 'stuff', this.S.eggStuff); } if (this.S.eggHeal) this.heal(fl(this.S.maxHp * this.S.eggHeal / 100)); }
     }
     if (this.S.surprise && !this.nextSurprise) this.nextSurprise = t + this.S.surprise;
     if (this.S.surprise && this.nextSurprise && t >= this.nextSurprise) {   // Jajko Niespodzianka: losowy skutek wybuchu
@@ -825,7 +1094,7 @@ export class Fight {
     // Towarzysz
     if (this.comp && this.comp.L.every && t >= this.comp.next) { this.comp.next = t + this.comp.L.every; this.compAct(); }
     // atak bohatera
-    if (this.tick >= this.heroStunUntil && !this.S.noAttack) this.acc += this.heroAspd();   // Kurczak Pacyfista nie wykonuje zwykłych ataków
+    if (this.tick >= this.heroStunUntil && !this.S.noAttack && this.tick >= this.napUntil) this.acc += this.heroAspd();   // Kurczak Pacyfista nie wykonuje zwykłych ataków; Drzemka na Grzędzie
     while (this.acc >= 1000 && this.tick >= this.heroStunUntil) {
       const tg = this.target();
       if (!tg) { this.acc = 1000; break; }

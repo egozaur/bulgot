@@ -46,11 +46,14 @@ for (const e of Object.values(BOSSES)) { e.hp = Math.round(e.hp * BHPM); e.atk =
 const ARCH = { burn: t => (t.tags || []).includes('ogien') || (t.fx || []).some(f => /burn|pressure|eggBurn/.test(f.k)), frost: t => (t.tags || []).includes('lod') || (t.fx || []).some(f => /frost|freeze|shatter/.test(f.k)),
   poison: t => (t.tags || []).includes('trucizna') || (t.fx || []).some(f => /poison|spread/.test(f.k)), bleed: t => (t.tags || []).includes('krew') || (t.fx || []).some(f => /bleed/.test(f.k)),
   stats: t => t.type === 'stat', skills: t => t.type === 'skill', items: t => t.type === 'item', econ: t => (t.tags || []).includes('korpo') || (t.fx || []).some(f => /coin|interest|bossCoins|buyDisc/.test(f.k)),
+  shock: t => (t.tags || []).includes('prad'), wet: t => (t.tags || []).includes('para'), draft: t => (t.tags || []).includes('wiatr'), mud: t => (t.tags || []).includes('blot'),
   crit: t => (t.fx || []).some(f => /^crit|critMult|skillCrit/.test(f.k)), tank: t => (t.fx || []).some(f => /^(armor|hpFlat|hpPct|evade|regen|healBonus)$/.test(f.k)) };
 const ARCHF = ARCH[arg('arch', '')];
-const PREFER = new Set((arg('prefer', '') || '').split(',').filter(Boolean));   // --prefer id1,id2: bot bierze te kafelki w pierwszej kolejności (test siły pojedynczych kafelków)
+const PREFER = new Set((arg('prefer', '') || '').split(',').filter(Boolean));
+const AVOID = new Set((arg('avoid', '') || '').split(',').filter(Boolean));   // --avoid id1,id2: bot nigdy nie bierze tych kafelków (pomiar rozmycia ofert)   // --prefer id1,id2: bot bierze te kafelki w pierwszej kolejności (test siły pojedynczych kafelków)
 function tileValue(run, id) {
   const v = tileValueRaw(run, id);
+  if (AVOID.has(id)) return 0;
   return PREFER.has(id) ? v * 4 : ARCHF && ARCHF(TILE_BY_ID[id]) ? v * 1.35 : v;
 }
 function tileValueRaw(run, id) {
@@ -109,6 +112,12 @@ function botInputs(setup) {
         case 'zupa': use = f.hp * 100 < f.S.maxHp * 75; break;
         case 'echo': use = alive.length > 0 && f.skills.some((o, k) => k !== slot && f.tick >= o.cd && o.id !== 'echo'); break;
         case 'obieg': use = alive.length > 0 && f.skills.some((o, k) => k !== slot && o.cd - f.tick > 40); break;
+        // Patch 1.3 „Żywioły”
+        case 'iskra': case 'paralizator': case 'prysznic': case 'szybkowar': case 'wentylator': case 'trzepot': case 'kaluza': case 'gnojowka': case 'siew': case 'kombajn': case 'kanapka': case 'kichniecie': case 'nadziewarka': case 'zywiolak': case 'przeciag': use = alive.length > 0; break;
+        case 'wyladowanie': use = alive.reduce((a, e) => a + e.shock, 0) >= 4 || (alive.length === 1 && alive[0].shock >= 2); break;
+        case 'wyleg': use = alive.length > 0 && (alive[0].stuff >= 3 || alive.length >= 2); break;
+        case 'mgla': case 'zbroja': use = alive.length > 0 && (windup || f.hp * 100 < f.S.maxHp * 80 || alive.length >= 2); break;
+        case 'drzemka': use = f.hp * 100 < f.S.maxHp * 55; break;
       }
       if (use) now.push(slot);
     });

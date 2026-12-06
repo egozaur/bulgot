@@ -204,3 +204,56 @@ html.reduce .fxo { display: none; }
 @keyframes gruszka-hit { 0% { opacity: 0; transform: scale(.2) rotate(-20deg); } 18% { opacity: 1; transform: scale(1.02) rotate(10deg); } 100% { opacity: 0; transform: scale(1.5) rotate(30deg); } }
 
 html.reduce .saybub, html.reduce .unit.gruszka .gstaff, html.reduce .gruszka-hit { animation: none; }
+
+/* ---------- Patch 1.3 „Żywioły”: statusy, aury, reakcje, efekty umiejętności ---------- */
+.st.shock { color: #d7c2ff; } .st.wet { color: #9ff0e6; } .st.draft { color: #eef4f8; } .st.mud { color: #e0b083; } .st.stuff { color: #fff1c8; } .st.seed { color: #ffe08a; } .st.repr { color: #cfd8dc; }
+.dmg.shock { color: #d7c2ff; font-size: 18px; } .dmg.txt.repr { color: #ff8a80; }
+/* Porażenie: migoczące iskry wokół sylwetki */
+.aura.au-shock .a-shock { display: block; inset: 12% 14% 8%; border-radius: 42%; box-shadow: 0 0 12px 2px rgba(179,136,255,.65), inset 0 0 10px rgba(215,194,255,.5); animation: zap13 .22s steps(2) infinite; }
+.aura.au-shock .a-shock.s2 { inset: 20% 22% 14%; animation-delay: -.11s; box-shadow: 0 0 8px 1px rgba(255,241,160,.6); }
+@keyframes zap13 { 50% { opacity: .25; transform: rotate(3deg); } }
+/* Zmoczenie: turkusowe krople */
+.aura.au-wet .a-wet { display: block; top: 14%; left: 34%; width: 6%; aspect-ratio: .7; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #4fd1c5; border: 1px solid #2b1a12; animation: drip 1.4s ease-in infinite; }
+.aura.au-wet .a-wet.w2 { left: 62%; top: 22%; animation-delay: -.7s; }
+/* Zawianie: smugi wiatru */
+.aura.au-draft .a-draft { display: block; top: 30%; left: 10%; width: 50%; height: 10%; border-top: 3px solid rgba(238,244,248,.85); border-radius: 50%; animation: gust13 1.1s linear infinite; }
+.aura.au-draft .a-draft.g2 { top: 52%; left: 30%; width: 40%; animation-delay: -.5s; }
+@keyframes gust13 { from { transform: translateX(-30%); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(60%); opacity: 0; } }
+/* Oblepienie: błoto u stóp */
+.aura.au-mud .a-mud { display: block; bottom: 0; left: 22%; width: 56%; height: 16%; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 30% 40%, #c9965c 0 12%, #8a5a2a 13% 60%, #6b4a1f); border: 1px solid #2b1a12; opacity: .9; }
+/* Faszerowanie: żółta poświata w brzuchu */
+.aura.au-stuff .a-stuff { display: block; top: 40%; left: 38%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,140,.9), rgba(255,200,60,.35) 60%, transparent 70%); animation: glint 1.2s ease-in-out infinite; }
+/* Obsypanie: ziarenka */
+.aura.au-seed .a-seed { display: block; bottom: 22%; left: 36%; width: 5%; aspect-ratio: .65; border-radius: 50%; background: #ffc933; border: 1px solid #2b1a12; animation: bubble 1.8s ease-in infinite; }
+.aura.au-seed .a-seed.k2 { left: 58%; animation-delay: -.9s; }
+/* Upomnienie: kartka nad głową */
+.aura.au-repr .a-repr { display: block; top: 0; right: 18%; width: 14%; aspect-ratio: .8; background: #fff linear-gradient(#9aa6b2, #9aa6b2) 20% 35% / 60% 2px no-repeat; border: 1px solid #2b1a12; border-radius: 2px; transform: rotate(10deg); animation: tilt13 .8s ease-in-out infinite alternate; }
+@keyframes tilt13 { to { transform: rotate(-8deg) translateY(-6%); } }
+/* Reakcje: pulsy (kolor --rc) i kłęby */
+.rb-przewodzenie { --rc: #b388ff; } .rb-nadprzewodnictwo { --rc: #9fd8ff; } .rb-oblodzenie { --rc: #bfeaff; } .rb-garnek { --rc: #c08552; } .rb-bagno { --rc: #6b8a4a; } .rb-kielkowanie { --rc: #7bd88f; } .rb-l4 { --rc: #ff8a80; }
+.rb-parowanie { --rc: #e6eef2; } .rb-podsycenie { --rc: #ff9a4d; } .rb-rozsiewanie { --rc: #b5e37a; } .rb-sadzone { --rc: #ffe08a; }
+:is(.rb-przewodzenie, .rb-nadprzewodnictwo, .rb-oblodzenie, .rb-garnek, .rb-bagno, .rb-kielkowanie, .rb-l4) i { border: 4px solid var(--rc); box-shadow: 0 0 16px var(--rc); background: transparent; animation: fevpulse .8s ease-out forwards; }
+:is(.rb-przewodzenie, .rb-nadprzewodnictwo, .rb-oblodzenie, .rb-garnek, .rb-bagno, .rb-kielkowanie, .rb-l4) i:nth-child(2) { animation-delay: .12s; }
+:is(.rb-przewodzenie, .rb-nadprzewodnictwo, .rb-oblodzenie, .rb-garnek, .rb-bagno, .rb-kielkowanie, .rb-l4) i:nth-child(3) { animation-delay: .24s; }
+:is(.rb-przewodzenie, .rb-nadprzewodnictwo, .rb-oblodzenie, .rb-garnek, .rb-bagno, .rb-kielkowanie, .rb-l4) i:nth-child(n+4) { display: none; }
+:is(.rb-parowanie, .rb-podsycenie, .rb-rozsiewanie, .rb-sadzone) i { background: radial-gradient(circle at 40% 35%, #fff, var(--rc) 45%, transparent 72%); animation: steampuff .8s ease-out forwards; }
+:is(.rb-parowanie, .rb-podsycenie, .rb-rozsiewanie, .rb-sadzone) i:nth-child(2) { --dx: -60%; --dy: -40%; }
+:is(.rb-parowanie, .rb-podsycenie, .rb-rozsiewanie, .rb-sadzone) i:nth-child(3) { --dx: 60%; --dy: -50%; }
+:is(.rb-parowanie, .rb-podsycenie, .rb-rozsiewanie, .rb-sadzone) i:nth-child(4) { --dx: -45%; --dy: 40%; }
+:is(.rb-parowanie, .rb-podsycenie, .rb-rozsiewanie, .rb-sadzone) i:nth-child(5) { --dx: 55%; --dy: 35%; }
+.dmg.react.przewodzenie, .dmg.react.nadprzewodnictwo { color: #d7c2ff; } .dmg.react.parowanie, .dmg.react.oblodzenie { color: #bff3ee; } .dmg.react.podsycenie { color: #ffb36b; }
+.dmg.react.rozsiewanie, .dmg.react.kielkowanie { color: #b6f08a; } .dmg.react.garnek, .dmg.react.bagno { color: #e0b083; } .dmg.react.sadzone { color: #ffe08a; } .dmg.react.l4 { color: #ff9a8a; }
+/* Mgła z Kotłowni, Błotna Zbroja, Drzemka, Szybkowar */
+.fogfx { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(240,250,250,.85), rgba(200,235,232,.5) 45%, transparent 70%); filter: blur(6px); }
+.unit.u-mud .sprite .fig { filter: drop-shadow(0 0 1.2vh rgba(176,122,69,.95)) sepia(.35); }
+.unit.u-nap .sprite .fig { filter: brightness(.8) saturate(.7); }
+.cookerfx svg { width: 100%; height: auto; display: block; }
+/* Panel boczny: żywioły (liczba znaczników i progi 3 / 6) */
+.six.el { --ec: #fff; border-color: color-mix(in srgb, var(--ec) 55%, transparent); }
+.six.el .si-i .sti { width: 30px; height: 30px; vertical-align: middle; }
+.six.el.t1 { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ec) 60%, transparent); }
+.six.el.t2 { box-shadow: inset 0 0 0 2px var(--ec), 0 0 8px color-mix(in srgb, var(--ec) 50%, transparent); }
+/* Księga: tabela żywiołów */
+.elrow { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: start; padding: 6px 8px; border-left: 4px solid var(--ec, #fff); background: rgba(255,255,255,.04); border-radius: 6px; }
+.elrow .sti { width: 22px; height: 22px; }
+.elrow b { color: var(--ec, #fff); }

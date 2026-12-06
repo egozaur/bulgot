@@ -2,10 +2,10 @@
 // Jedno pływające okienko #tip, zawsze w całości w oknie przeglądarki (z uwzględnieniem skali interfejsu).
 // Elementy opisuje się atrybutami: data-tipk="tile:<id>" | "set:<id>" | "stat:<klucz>" | "badge:<id>" (+ data-tipx = dopisek),
 // albo zwykłym data-tip="Tytuł\nopis" (pierwsza linia pogrubiona).
-import * as D from './shared/data.js?v=20261206a';
-import * as art from './art.js?v=20261206a';
-import { setCounts, activeLinks } from './shared/stats.js?v=20261206a';
-import * as T from './text.js?v=20261206a';
+import * as D from './shared/data.js?v=20261206b';
+import * as art from './art.js?v=20261206b';
+import { setCounts, activeLinks } from './shared/stats.js?v=20261206b';
+import * as T from './text.js?v=20261206b';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TILE = D.TILE_BY_ID;
@@ -74,6 +74,17 @@ function setTip(setId) {
     <div class="tp-mems">${icons}</div>${setBonuses(setId, have)}`;
 }
 
+// Patch 1.3: żywioł: status, progi 3 i 6, reakcje z jego statusem.
+function elTip(el) {
+  const E = D.ELEMENTS[el]; if (!E) return '';
+  const r = ctx.run(), n = (r && r.hero && r.hero.elems && r.hero.elems[el]) || 0, S = D.STATUS[E.st];
+  const reacts = Object.values(D.REACTIONS).filter(R => R.of.includes(E.st)).map(R => R.name).join(', ');
+  const row = (k, t) => `<div class="tp-b ${n >= k ? 'on' : ''}"><i>${k}</i><span>${esc(t)}</span></div>`;
+  return `<div class="tp-head r1"><span class="tp-ico">${art.statusIcon(E.st)}</span><div><div class="tp-name">Żywioł: ${esc(E.name)}</div><div class="tp-tags"><span class="tag el" style="--ec:${E.color}">${n} ${n === 1 ? 'znacznik' : n >= 2 && n <= 4 ? 'znaczniki' : 'znaczników'}</span></div></div></div>
+    <div class="tp-text"><b>${esc(S.name)}:</b> ${esc(S.text)}</div><div class="tp-set">${row(3, E.t3.text)}${row(6, E.t6.text + '; +10% wszystkich statystyk')}</div>
+    ${reacts ? `<div class="tp-text">Reakcje: ${esc(reacts)}.</div>` : ''}<div class="tp-text">Znaczniki dają przedmioty (każda sztuka) i umiejętności (każda raz).</div>`;
+}
+
 function badgeTip(id) {
   const b = D.BADGES[id]; if (!b) return '';
   return `<div class="tp-head r2"><span class="tp-ico">${art.badgeIcon(id)}</span><div><div class="tp-name">${esc(b.name)}</div><div class="tp-tags"><span class="tag">Odznaka</span></div></div></div><div class="tp-text">${esc(b.text)}</div>`;
@@ -116,6 +127,7 @@ function build(el) {
     const x = el.dataset.tipx;
     if (kind === 'tile') return tileTip(id, x);
     if (kind === 'set') return setTip(id);
+    if (kind === 'el') return elTip(id);
     if (kind === 'link') return linkTip(id);
     if (kind === 'stat') return statTip(id);
     if (kind === 'badge') return badgeTip(id);

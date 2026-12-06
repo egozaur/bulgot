@@ -20,7 +20,8 @@ Zasada: znajdź wiersz → przeczytaj **tylko** wskazaną sekcję `DESIGN.md` (`
 | Lombard, Odsetki (drzwi usunięte w Patchu 1.1) | `rules.js` (`pawn`, `redeem`) | 11, 34 | |
 | Dodatkowe rundy (Gruszka, Pipsztal) | `data.js` `EXTRA_AT`; `rules.js` | 26 | `dev/e2e-extra.mjs` |
 | Balans i audyty | `dev/sim-balance.mjs` | 9, 17, 27, 30 | skill `bulgot-balance` |
-| Wersja reguł (unieważnianie runów) | `rules.js` `RUN_V` (= 23) | 12 | podbij przy zmianie spotkań/walki |
+| Żywioły (Patch 1.3): 11 żywiołów, statusy, reakcje, progi 3/6, zestawy i powiązania nowych żywiołów, ważenie ofert | `data.js` `ELEMENTS`, `ELEMENT_STEPS`, `STATUS`, `REACTIONS`, `SETS`, `SET_LINKS`; `stats.js` `elemTiers`; `sim.js` `ST_KINDS`, `hitStatuses`, `react13`, `stuffBoom`; `rules.js` `makeOffer` (`ew`), `buildProfile` | 37 | testy `Patch 1.3:` w suite; klient: `ui/side.js` (chipy `.six.el`), `tip.js` `elTip`, `ui/fight.js` (`ST_LIST`, zdarzenia), `fx.js` (20 receptur, `zapFx`/`stormFx`/`galeFx`/`cookerBoom`), `art.js` (`zBolt`… i ikony), `fight.css` (sekcja Patch 1.3) |
+| Wersja reguł (unieważnianie runów) | `rules.js` `RUN_V` (= 25) | 12 | podbij przy zmianie spotkań/walki |
 
 ## Meta, profil, serwer
 
@@ -62,7 +63,7 @@ Moduły `ui/` importują się nawzajem cyklicznie (dozwolone dla funkcji); stał
 
 ## Indeks sekcji `DESIGN.md` (86 KB; nigdy nie czytaj całości)
 
-1 wizja · 2 pętla · 3 walka · 4 kafelki startowe · 5 bossowie i wrogowie · 6 postacie, meta, trudność · 7 architektura techniczna · 8 plan i ryzyka · 9 balans po dokupowaniu · 10 efekty/Mutacje/Odznaki · 11 „jeszcze jedna partia” · 12 szablony pięter, ukryty podgląd · 13 poziomy kafelków, Ulepszanie, łup · 14 etap 2 · 15 etap 3 · 16 nowe postacie · 17 wielki balans · 18 siedem nowości · 19 Ulepszanie z premią · 20 Staż, Sklepik, Dyżur · 21 kasyno · 22 pełnoekranowa walka · 23 Zestawy 2.0 · 24 Rozwidlenie · 25 memiczne kurczaki · 26 dodatkowe rundy · 27 audyt balansu · 28 panel boczny, Dziobnięcie · 29 hordy, kontry, 12 postaci · 30 poprawki po analizie test1 · 31 pojedynek dla 2 osób · 32 uporządkowanie statystyk (Atak = jedna statystyka, Dziobnięcie ×2), kontry od palnika 4.
+1 wizja · 2 pętla · 3 walka · 4 kafelki startowe · 5 bossowie i wrogowie · 6 postacie, meta, trudność · 7 architektura techniczna · 8 plan i ryzyka · 9 balans po dokupowaniu · 10 efekty/Mutacje/Odznaki · 11 „jeszcze jedna partia” · 12 szablony pięter, ukryty podgląd · 13 poziomy kafelków, Ulepszanie, łup · 14 etap 2 · 15 etap 3 · 16 nowe postacie · 17 wielki balans · 18 siedem nowości · 19 Ulepszanie z premią · 20 Staż, Sklepik, Dyżur · 21 kasyno · 22 pełnoekranowa walka · 23 Zestawy 2.0 · 24 Rozwidlenie · 25 memiczne kurczaki · 26 dodatkowe rundy · 27 audyt balansu · 28 panel boczny, Dziobnięcie · 29 hordy, kontry, 12 postaci · 30 poprawki po analizie test1 · 31 pojedynek dla 2 osób · 32 uporządkowanie statystyk (Atak = jedna statystyka, Dziobnięcie ×2), kontry od palnika 4 · 33 fabuła · 34 Patch 1.1 · 35 ciekawostki · 36 Patch 1.2 · 37 Patch 1.3 „Żywioły”.
 
 Szukaj: `Grep -n "^## 2[0-9]" DESIGN.md` → numer linii → `Read` z `offset` i `limit` ≈ 60.
 

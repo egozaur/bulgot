@@ -1,19 +1,19 @@
 // Bulgot, interfejs: okna: ranking, Księga Kurnika, profil, historia, pomoc, ustawienia, menu.
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import { ranks as apiRanks, LOCAL, playerNow, avatarUrl } from '../api.js?v=20261206a';
-import * as D from '../shared/data.js?v=20261206a';
-import * as art from '../art.js?v=20261206a';
-import * as T from '../text.js?v=20261206a';
-import * as F from '../fabula.js?v=20261206a';
-import * as snd from '../audio.js?v=20261206a';
-import { casinoOn } from './casino.js?v=20261206a';
-import { $, G, TILE, act, charView, esc, fmtNum, openOverlay, store, toast, unlockName } from './core.js?v=20261206a';
-import { cls } from './fight.js?v=20261206a';
-import { BURNERS, lockText } from './home.js?v=20261206a';
-import { invoiceOn } from './invoice.js?v=20261206a';
-import { soupsBook } from './meta.js?v=20261206a';
-import { tileCard } from './run.js?v=20261206a';
-import { animOn } from './side.js?v=20261206a';
+import { ranks as apiRanks, LOCAL, playerNow, avatarUrl } from '../api.js?v=20261206b';
+import * as D from '../shared/data.js?v=20261206b';
+import * as art from '../art.js?v=20261206b';
+import * as T from '../text.js?v=20261206b';
+import * as F from '../fabula.js?v=20261206b';
+import * as snd from '../audio.js?v=20261206b';
+import { casinoOn } from './casino.js?v=20261206b';
+import { $, G, TILE, act, charView, esc, fmtNum, openOverlay, store, toast, unlockName } from './core.js?v=20261206b';
+import { cls } from './fight.js?v=20261206b';
+import { BURNERS, lockText } from './home.js?v=20261206b';
+import { invoiceOn } from './invoice.js?v=20261206b';
+import { soupsBook } from './meta.js?v=20261206b';
+import { tileCard } from './run.js?v=20261206b';
+import { animOn } from './side.js?v=20261206b';
 
 // ---------- okna: ranking, księga, pomoc, ustawienia, menu ----------
 // Ranking: jeden ogólny (punkty) albo przefiltrowany po postaci, poziomie Garnka i graczu. Klik w nick, postać lub Garnek w tabeli ustawia filtr.
@@ -91,7 +91,8 @@ export function showBook(tab = 'tiles', turn = false) {
   let body = '';
   if (tab === 'react') {
     const known = p.reactions || []; for (const k of known) marks.push('x:' + k);
-    body = `<p class="lead">Dwa różne efekty na jednym wrogu łączą się w reakcję. Odkryte: ${known.length} z ${Object.keys(D.REACTIONS).length}.</p><div class="ms-grid">${Object.values(D.REACTIONS).map(R => known.includes(R.id)
+    const elRows = Object.entries(D.ELEMENTS).map(([el, E]) => `<div class="elrow" style="--ec:${E.color}">${art.statusIcon(E.st)}<div><b>${esc(E.name)}: ${esc(D.STATUS[E.st].name)}</b><br><span>${esc(D.STATUS[E.st].text)}</span><br><span><b>3:</b> ${esc(E.t3.text)}. <b>6:</b> ${esc(E.t6.text)}, +10% wszystkich statystyk.</span></div></div>`).join('');
+    body = `<div class="sec">Żywioły</div><p class="lead">Każdy żywioł ma własny status. Znaczniki (przedmioty każda sztuka, umiejętności każda raz) dają progi 3 i 6.</p><div class="ms-grid">${elRows}</div><div class="sec">Reakcje</div><p class="lead">Dwa różne efekty na jednym wrogu łączą się w reakcję. Odkryte: ${known.length} z ${Object.keys(D.REACTIONS).length}.</p><div class="ms-grid">${Object.values(D.REACTIONS).map(R => known.includes(R.id)
       ? `<div class="ms-row entry ${fresh('x:' + R.id) ? 'fresh' : ''}">${fresh('x:' + R.id) ? '<span class="newtag">Nowy wpis!</span>' : ''}${art.statusIcon(R.of[0])}${art.statusIcon(R.of[1])}<div><b>${esc(R.name)}</b><br><span>${esc(R.text)}</span></div></div>`
       : `<div class="ms-row unknown">${art.statusIcon(R.of[0])}${art.statusIcon(R.of[1])}<div><b>?</b><br><span>${esc(D.STATUS[R.of[0]].name)} + ${esc(D.STATUS[R.of[1]].name)}: jeszcze nie odkryto.</span></div></div>`).join('')}</div>
       <div class="sec">Okólniki Zarządu</div><p class="lead">Na starcie runu losuje się jeden okólnik, który zmienia zasady do końca runu.</p><div class="ms-grid">${Object.values(D.DECREES).map(d => `<div class="ms-row">${art.decreeIcon()}<div><b>${esc(d.name)}</b><br><span>${esc(d.text)}</span></div></div>`).join('')}</div>

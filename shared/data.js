@@ -29,7 +29,7 @@ export const ZONES = [
 export const RULES = {
   shopPct: 60, betPct: 60,   // Sklepik Babci Kwoki sprzedaje za 60% ceny, a rzut w Hazardzie wygrywa się w 60% (audyt: wydarzenia, które graczom nie opłacały się wcale)
   extraCoins: 8, extraLoot: true,   // nagroda za dodatkową rundę (Gruszka, Pipsztal): Ziarna i wybór legendarnej statystyki
-  coinsRound: 4, coinsBoss: 6, coinsLate: 2, prices: [6, 12, 20, 30], restCost: 4, restPct: 20, healPct: 35, rerollBase: 2, offerSize: 4, bonusSize: 3,
+  coinsRound: 5, coinsBoss: 6, coinsLate: 2, prices: [6, 12, 20, 30], restCost: 4, restPct: 20, healPct: 35, rerollBase: 2, offerSize: 4, bonusSize: 3,
   eliteCoinsPct: 50, scoreRound: 1000, scoreCoin: 50, scoreTimeMax: 2000, garnekScore: 25, maxSkills: 3, maxSkillLvl: 3,
   // Odsetki w Spiżarni: +1 Ziarno za każde `interestPer` niewydanych Ziaren po wygranej walce, najwyżej `interestMax` (Kaczor: CHARS.kaczor.interestMax).
   interestPer: 10, interestMax: 3,
@@ -239,6 +239,48 @@ export const SKILLS = {
     muts: [{ name: 'Echo w Wąwozie', text: 'Dotyczy dwóch następnych umiejętności.' }, { name: 'Wieczne Echo', text: 'Przez 4 s każda umiejętność odpala się dwa razy.' }] },
   obieg: { id: 'obieg', name: 'Przyspieszony Obieg', cd: 120, pct: 35, text: 'Skraca o 35% pozostały cooldown wszystkich pozostałych umiejętności.', key: 'obieg',
     muts: [{ name: 'Turbo Obieg', text: 'Skraca o 50%.' }, { name: 'Obieg Zamknięty', text: 'Dodatkowo leczy 10% maks. Życia.' }] },
+
+  // ----- Patch 1.3 „Żywioły”: 20 nowych umiejętności (Prąd, Para, Wiatr, Błoto po 3; Ziarno, Salmonella, Jajo po 2; 2 bez żywiołu) -----
+  iskra: { id: 'iskra', name: 'Iskra z Gniazdka', cd: 65, pct: 140, n: 3, text: '140% Ataku w cel i 3 stosy Porażenia.', key: 'iskra', el: 'prad',
+    muts: [{ name: 'Gniazdko Trójfazowe', text: '5 stosów Porażenia zamiast 3.' }, { name: 'Kopnięcie Prądem', text: 'Cel jest dodatkowo ogłuszony na 1 s.' }] },
+  paralizator: { id: 'paralizator', name: 'Paralizator Ochrony', cd: 85, pct: 80, dur: 15, text: '80% Ataku (+20% za każdy stos Porażenia na celu) i ogłuszenie na 1,5 s (boss krócej).', key: 'paralizator', el: 'prad',
+    muts: [{ name: 'Taser', text: 'Ogłuszenie trwa 2,5 s.' }, { name: 'Dwa Zęby', text: 'Razi też drugiego wroga.' }] },
+  wyladowanie: { id: 'wyladowanie', name: 'Wyładowanie Rozdzielni', cd: 100, pct: 35, text: 'Zdejmuje Porażenie ze wszystkich wrogów: każdy dostaje 35% Ataku za zdjęty stos (co najmniej 40% Ataku).', key: 'wyladowanie', el: 'prad',
+    muts: [{ name: 'Przepięcie', text: '50% Ataku za stos zamiast 35%.' }, { name: 'Krótkie Spięcie', text: 'Po wyładowaniu każdy wróg dostaje 2 stosy Porażenia.' }] },
+  prysznic: { id: 'prysznic', name: 'Gorący Prysznic', cd: 70, n: 4, pct: 6, text: '4 stosy Zmoczenia i stos Oparzenia na celu; leczy 6% maks. Życia.', key: 'prysznic', el: 'para',
+    muts: [{ name: 'Deszczownica', text: 'Zmoczenie spada na wszystkich wrogów.' }, { name: 'Wrzątek z Bojlera', text: '3 stosy Oparzenia zamiast 1.' }] },
+  szybkowar: { id: 'szybkowar', name: 'Szybkowar', cd: 90, pct: 200, dur: 30, text: 'Stawia szybkowar przy celu: po 3 s wybucha za 200% Ataku i +40% za każdy stos Zmoczenia na celu (maks. +200%).', key: 'szybkowar', el: 'para',
+    muts: [{ name: 'Gwizdek', text: 'Wybucha po 1,5 s.' }, { name: 'Ciśnienie Robocze', text: '300% Ataku zamiast 200%.' }] },
+  mgla: { id: 'mgla', name: 'Mgła z Kotłowni', cd: 110, dur: 40, pct: 35, text: 'Przez 4 s wrogowie pudłują 35% ciosów, a co sekundę każdy dostaje stos Zmoczenia.', key: 'mgla', el: 'para',
+    muts: [{ name: 'Gęsta Mgła', text: 'Wrogowie pudłują 55% ciosów.' }, { name: 'Sauna', text: 'Co sekundę leczy 3% maks. Życia.' }] },
+  wentylator: { id: 'wentylator', name: 'Wentylator Przemysłowy', cd: 80, n: 3, dur: 30, pct: 20, text: '3 stosy Zawiania na wszystkich wrogach i +20% uniku na 3 s.', key: 'wentylator', el: 'wiatr',
+    muts: [{ name: 'Tryb Turbo', text: '5 stosów Zawiania zamiast 3.' }, { name: 'Chłodny Nawiew', text: 'Dodatkowo 2 stosy Mrozu na wszystkich.' }] },
+  trzepot: { id: 'trzepot', name: 'Trzepot Skrzydeł', cd: 75, hits: 6, pct: 30, text: '6 ciosów po 30% Ataku w losowych wrogów; każdy nakłada stos Zawiania.', key: 'trzepot', el: 'wiatr',
+    muts: [{ name: 'Pierzasty Wir', text: '10 ciosów zamiast 6.' }, { name: 'Ostre Lotki', text: 'Każdy cios 45% Ataku.' }] },
+  przeciag: { id: 'przeciag', name: 'Przeciąg', cd: 95, pct: 120, dur: 20, text: '120% Ataku (+50% za każdy stos Zawiania na celu); przerywa szarżę i opóźnia atak celu o 2 s.', key: 'przeciag', el: 'wiatr',
+    muts: [{ name: 'Trzaśnięcie Drzwiami', text: 'Cel jest też ogłuszony na 1 s.' }, { name: 'Cug', text: 'Opóźnia ataki wszystkich wrogów.' }] },
+  kaluza: { id: 'kaluza', name: 'Kałuża Błota', cd: 65, pct: 100, n: 3, text: '100% Ataku i 3 stosy Oblepienia na celu.', key: 'kaluza', el: 'blot',
+    muts: [{ name: 'Bajoro', text: 'Wszyscy wrogowie dostają 2 stosy Oblepienia.' }, { name: 'Glina Garncarska', text: '5 stosów zamiast 3.' }] },
+  gnojowka: { id: 'gnojowka', name: 'Wiadro Gnojówki', cd: 90, pct: 60, n: 2, text: '60% Ataku, 2 stosy Oblepienia i stos Salmonelli na wszystkich wrogach.', key: 'gnojowka', el: 'blot',
+    muts: [{ name: 'Szambiarka', text: '4 stosy Oblepienia zamiast 2.' }, { name: 'Nawóz Sztuczny', text: '3 stosy Salmonelli zamiast 1.' }] },
+  zbroja: { id: 'zbroja', name: 'Błotna Zbroja', cd: 110, pct: 15, dur: 50, n: 1, text: 'Przez 5 s +15 Pancerza, a każdy wróg, który cię trafi, dostaje stos Oblepienia.', key: 'zbroja', el: 'blot',
+    muts: [{ name: 'Wał Ziemny', text: '+25 Pancerza zamiast 15.' }, { name: 'Lepki Pancerz', text: 'Atakujący dostaje 2 stosy.' }] },
+  siew: { id: 'siew', name: 'Siew Ręczny', cd: 65, pct: 80, n: 4, text: '80% Ataku i 4 stosy Obsypania na celu.', key: 'siew', el: 'ziarno',
+    muts: [{ name: 'Siewnik Rzędowy', text: '2 stosy Obsypania na wszystkich wrogach.' }, { name: 'Plon Stulecia', text: '140% Ataku zamiast 80%.' }] },
+  kombajn: { id: 'kombajn', name: 'Szarża Kombajnu', cd: 110, pct: 110, text: '110% Ataku we wszystkich wrogów; obsypani dostają +40%.', key: 'kombajn', el: 'ziarno',
+    muts: [{ name: 'Bizon', text: '150% Ataku zamiast 110%.' }, { name: 'Snopowiązałka', text: 'Ogłusza wszystkich wrogów na 0,7 s.' }] },
+  kanapka: { id: 'kanapka', name: 'Kanapka z Dworca', cd: 70, pct: 90, n: 4, text: '90% Ataku i 4 stosy Salmonelli na celu.', key: 'kanapka', el: 'trucizna',
+    muts: [{ name: 'Kanapka z Jajkiem', text: 'Dodatkowo 2 stosy Faszerowania.' }, { name: 'Przeterminowana', text: '6 stosów Salmonelli zamiast 4.' }] },
+  kichniecie: { id: 'kichniecie', name: 'Kichnięcie', cd: 85, pct: 100, n: 2, text: '100% Ataku, podwaja Salmonellę na celu i dodaje mu 2 stosy Zawiania.', key: 'kichniecie', el: 'trucizna',
+    muts: [{ name: 'Katar Sienny', text: 'Zawianie spada na wszystkich wrogów.' }, { name: 'Grypa Żołądkowa', text: 'Potraja Salmonellę zamiast podwajać.' }] },
+  nadziewarka: { id: 'nadziewarka', name: 'Nadziewarka', cd: 70, pct: 120, n: 3, text: '120% Ataku i 3 stosy Faszerowania na celu.', key: 'nadziewarka', el: 'jajo',
+    muts: [{ name: 'Podwójny Farsz', text: '5 stosów Faszerowania zamiast 3.' }, { name: 'Pieczony Nadziewany', text: 'Dodatkowo 2 stosy Oparzenia.' }] },
+  wyleg: { id: 'wyleg', name: 'Przedwczesny Wylęg', cd: 95, pct: 35, n: 2, text: 'Faszerowanie celu wybucha od razu: 35% Ataku za stos we wszystkich wrogów; cel dostaje 2 nowe stosy.', key: 'wyleg', el: 'jajo',
+    muts: [{ name: 'Wylęg Hurtowy', text: 'Wybucha Faszerowanie wszystkich wrogów.' }, { name: 'Twarde Skorupy', text: '50% Ataku za stos zamiast 35%.' }] },
+  drzemka: { id: 'drzemka', name: 'Drzemka na Grzędzie', cd: 130, pct: 25, dur: 40, text: 'Drzemiesz 1,5 s (bez ataków), potem leczysz 25% maks. Życia i masz +30% szybkości ataku przez 4 s.', key: 'drzemka',
+    muts: [{ name: 'Sen Zimowy', text: 'Leczy 40% maks. Życia.' }, { name: 'Kawa po Drzemce', text: '+60% szybkości ataku zamiast 30%.' }] },
+  zywiolak: { id: 'zywiolak', name: 'Kurczak Żywiołak', cd: 100, pct: 60, n: 2, text: '60% Ataku w cel i po 2 stosy statusu każdego żywiołu z twojego buildu (wywołuje reakcje).', key: 'zywiolak',
+    muts: [{ name: 'Arcymag Kurnika', text: 'Po 3 stosy zamiast 2.' }, { name: 'Żywiołowy Wybuch', text: '160% Ataku zamiast 60%.' }] },
 };
 
 // ---------- Efekty statusowe (nakładane na wrogów) ----------
@@ -252,6 +294,14 @@ export const STATUS = {
   frost: { id: 'frost', name: 'Mróz', dur: 40, need: 5, slow: 8, freeze: 15, text: 'Spowalnia wroga; 5 stosów zamraża go na 1,5 s.' },
   poison: { id: 'poison', name: 'Salmonella', dur: 60, max: 12, per: 6, spread: 50, text: 'Słabsze obrażenia co sekundę, ale przechodzą na kolejnego wroga.' },
   bleed: { id: 'bleed', name: 'Krwawienie', dur: 30, max: 3, per: 8, text: 'Obrażenia co sekundę; do 3 stosów.' },
+  // Patch 1.3: statusy nowych żywiołów i dawnych znaczników bez własnego efektu.
+  shock: { id: 'shock', name: 'Porażenie', dur: 50, max: 8, per: 11, chain: 50, text: 'Co sekundę stosy × 11% Ataku (do 8 stosów); iskra przeskakuje na kolejnego wroga za połowę.' },
+  wet: { id: 'wet', name: 'Zmoczenie', dur: 60, max: 5, weak: 8, text: 'Zmoczony wróg zadaje o 8% mniej obrażeń na stos (do 5 stosów).' },
+  draft: { id: 'draft', name: 'Zawianie', dur: 50, max: 5, miss: 6, text: 'Każdy stos daje 6% szansy, że cios wroga chybi.' },
+  mud: { id: 'mud', name: 'Oblepienie', dur: 60, max: 6, armor: 3, slow: 3, text: 'Każdy stos zbija 3 Pancerza wroga i spowalnia go o 3%.' },
+  stuff: { id: 'stuff', name: 'Faszerowanie', dur: 80, max: 6, per: 25, text: 'Gdy faszerowany wróg zginie, wybucha: stosy × 25% Ataku we wszystkich pozostałych wrogów.' },
+  seed: { id: 'seed', name: 'Obsypanie', dur: 60, max: 5, vuln: 4, text: 'Obsypany wróg dostaje od ciebie o 4% więcej obrażeń na stos.' },
+  repr: { id: 'repr', name: 'Upomnienie', dur: 80, need: 3, stun: 15, text: 'Przy 3 stosach Nagana: wróg zostaje ogłuszony na 1,5 s (boss krócej), stosy się zerują.' },
 };
 
 // Reakcje: dwa różne efekty na jednym wrogu łączą się (sprawdzane przy każdym nałożeniu efektu, `cd` ticków przerwy na wroga).
@@ -262,13 +312,58 @@ export const REACTIONS = {
     text: 'Salmonella + Krwawienie: przez 5 s oba efekty bolą cel o 50% mocniej; jeśli w tym czasie zginie, każdy inny wróg dostaje 3 stosy Salmonelli.' },
   kruchosc: { id: 'kruchosc', name: 'Kruchość', of: ['frost', 'bleed'], cd: 30,
     text: 'Mróz + Krwawienie: następne trafienie w cel jest zawsze mocnym dziobnięciem (także umiejętnością).' },
+  // ----- Patch 1.3 „Żywioły” -----
+  przewodzenie: { id: 'przewodzenie', name: 'Przewodzenie', of: ['wet', 'shock'], cd: 30, per: 20, max: 300,
+    text: 'Zmoczenie + Porażenie: prąd w wodzie. 20% Ataku za każdy stos obu efektów (maks. 300%) w cel i połowa w pozostałych zmoczonych wrogów. Zdejmuje Zmoczenie.' },
+  parowanie: { id: 'parowanie', name: 'Parowanie', of: ['wet', 'burn'], cd: 30, per: 12, max: 200, blind: 30, dur: 20,
+    text: 'Zmoczenie + Oparzenie: wybuch pary za 12% Ataku na stos obu efektów (maks. 200%), a przez 2 s wrogowie pudłują 30% ciosów. Zdejmuje Zmoczenie i połowę Oparzenia.' },
+  oblodzenie: { id: 'oblodzenie', name: 'Oblodzenie', of: ['wet', 'frost'], cd: 40, dur: 15,
+    text: 'Zmoczenie + Mróz: wróg natychmiast zamarza na 1,5 s (boss krócej). Zdejmuje Zmoczenie.' },
+  nadprzewodnictwo: { id: 'nadprzewodnictwo', name: 'Nadprzewodnictwo', of: ['shock', 'frost'], cd: 50, dur: 50,
+    text: 'Porażenie + Mróz: przez 5 s cel ma o połowę mniej Pancerza, a jego Porażenie bije podwójnie.' },
+  podsycenie: { id: 'podsycenie', name: 'Podsycenie', of: ['draft', 'burn'], cd: 30, n: 3, spread: 2,
+    text: 'Zawianie + Oparzenie: wiatr rozdmuchuje ogień. Cel dostaje 3 stosy Oparzenia, pozostali wrogowie po 2.' },
+  rozsiewanie: { id: 'rozsiewanie', name: 'Rozsiewanie', of: ['draft', 'poison'], cd: 30, pct: 50,
+    text: 'Zawianie + Salmonella: wiatr roznosi zarazki. Każdy inny wróg dostaje połowę stosów Salmonelli celu.' },
+  garnek: { id: 'garnek', name: 'Gliniany Garnek', of: ['mud', 'burn'], cd: 40, dur: 15, vuln: 20,
+    text: 'Oblepienie + Oparzenie: błoto wypala się w glinę. Cel jest ogłuszony na 1,5 s (boss krócej) i dostaje w tym czasie +20% obrażeń. Zdejmuje Oblepienie.' },
+  bagno: { id: 'bagno', name: 'Bagno', of: ['mud', 'wet'], cd: 30, dur: 30, slow: 50,
+    text: 'Oblepienie + Zmoczenie: wróg grzęźnie w bagnie i przez 3 s atakuje o połowę wolniej.' },
+  sadzone: { id: 'sadzone', name: 'Jajko Sadzone', of: ['stuff', 'burn'], cd: 30, per: 25,
+    text: 'Faszerowanie + Oparzenie: farsz smaży się od razu. Wybuch za 25% Ataku na stos Faszerowania we wszystkich wrogów. Zdejmuje Faszerowanie.' },
+  kielkowanie: { id: 'kielkowanie', name: 'Kiełkowanie', of: ['seed', 'wet'], cd: 40, dur: 10, heal: 3,
+    text: 'Obsypanie + Zmoczenie: ziarno kiełkuje. Wróg zaplątany w pędy jest ogłuszony na 1 s, a ty leczysz 3% maks. Życia.' },
+  l4: { id: 'l4', name: 'Zwolnienie Lekarskie', of: ['repr', 'poison'], cd: 50, dur: 20,
+    text: 'Upomnienie + Salmonella: wróg idzie na L4. Ogłuszenie na 2 s (boss krócej) i podwojona Salmonella.' },
 };
 
-// Żywioły (oznaczenia kafelków): pokazywane na kartach, używane przez przepisy Wylęgarni i Odznaki.
+// Żywioły (znaczniki kafelków i umiejętności). Patch 1.3: każdy żywioł ma własny status (`st`) i dwa progi liczby znaczników:
+// t3 (3 znaczniki) i t6 (6 znaczników, Mistrzostwo). Do tego 6 znaczników jednego żywiołu daje +10% wszystkich statystyk (stats.js).
 export const ELEMENTS = {
-  ogien: { name: 'Ogień', color: '#ff7a3d' }, lod: { name: 'Lód', color: '#7fd3ff' }, trucizna: { name: 'Salmonella', color: '#9ccc65' },
-  krew: { name: 'Krew', color: '#e53950' }, jajo: { name: 'Jajo', color: '#fff3d6' }, ziarno: { name: 'Ziarno', color: '#ffc933' }, korpo: { name: 'Korpo', color: '#b0bec5' },
+  ogien: { name: 'Ogień', color: '#ff7a3d', st: 'burn', t3: { text: 'Ataki: 10% szansy na Oparzenie', fx: [{ k: 'burnHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Ognia: Oparzenie +25% obrażeń, limit +2 stosy', fx: [{ k: 'burnPct', v: 25 }, { k: 'burnMax', v: 2 }] } },
+  lod: { name: 'Lód', color: '#7fd3ff', st: 'frost', t3: { text: 'Ataki: 10% szansy na Mróz', fx: [{ k: 'frostHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Lodu: zamrożenie trwa 30% dłużej, +10% obrażeń przeciw wrogom z Mrozem', fx: [{ k: 'freezePct', v: 30 }, { k: 'vsCold', v: 10 }] } },
+  trucizna: { name: 'Salmonella', color: '#9ccc65', st: 'poison', t3: { text: 'Ataki: 10% szansy na Salmonellę', fx: [{ k: 'poisonHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Salmonelli: +25% obrażeń, po śmierci nosiciela przechodzi o 50% więcej stosów', fx: [{ k: 'poisonPct', v: 25 }, { k: 'spreadPct', v: 50 }] } },
+  krew: { name: 'Krew', color: '#e53950', st: 'bleed', t3: { text: 'Mocne dziobnięcia nakładają stos Krwawienia', fx: [{ k: 'critBleed', v: 1 }] },
+    t6: { text: 'Mistrzostwo Krwi: każdy atak nakłada Krwawienie (+3 mocy), limit +2 stosy', fx: [{ k: 'bleed', v: 3 }, { k: 'bleedMax', v: 2 }] } },
+  jajo: { name: 'Jajo', color: '#fff3d6', st: 'stuff', t3: { text: 'Ataki: 10% szansy na Faszerowanie', fx: [{ k: 'stuffHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Jaja: Faszerowanie wybucha 50% mocniej, wybuchy jaj nakładają 2 stosy Faszerowania', fx: [{ k: 'stuffPct', v: 50 }, { k: 'eggStuff', v: 2 }] } },
+  ziarno: { name: 'Ziarno', color: '#ffc933', st: 'seed', t3: { text: 'Ataki: 10% szansy na Obsypanie', fx: [{ k: 'seedHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Ziarna: +2 Ziarna po wygranej, Obsypanie +2% na stos', fx: [{ k: 'coinFlat', v: 2 }, { k: 'seedPct', v: 2 }] } },
+  korpo: { name: 'Korpo', color: '#b0bec5', st: 'repr', t3: { text: 'Ataki: 10% szansy na Upomnienie', fx: [{ k: 'reprHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Korpo: Nagana już przy 2 stosach Upomnienia, −10% cooldownu umiejętności', fx: [{ k: 'reprNeed', v: 1 }, { k: 'cdPct', v: 10 }] } },
+  prad: { name: 'Prąd', color: '#b388ff', st: 'shock', t3: { text: 'Ataki: 10% szansy na Porażenie', fx: [{ k: 'shockHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Prądu: iskra przeskakuje na 2 wrogów, Porażenie +25% obrażeń', fx: [{ k: 'shockChain', v: 1 }, { k: 'shockPct', v: 25 }] } },
+  para: { name: 'Para', color: '#4fd1c5', st: 'wet', t3: { text: 'Ataki: 10% szansy na Zmoczenie', fx: [{ k: 'wetHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Pary: Zmoczenie osłabia o 11% na stos zamiast 8%, +0,5 Regeneracji / s', fx: [{ k: 'wetPct', v: 3 }, { k: 'regen', v: 5 }] } },
+  wiatr: { name: 'Wiatr', color: '#e3ecf3', st: 'draft', t3: { text: 'Ataki: 10% szansy na Zawianie', fx: [{ k: 'draftHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Wiatru: Zawianie daje 9% pudła na stos zamiast 6%, +6% uniku', fx: [{ k: 'draftPct', v: 3 }, { k: 'evade', v: 6 }] } },
+  blot: { name: 'Błoto', color: '#b07a45', st: 'mud', t3: { text: 'Ataki: 10% szansy na Oblepienie', fx: [{ k: 'mudHit', v: 10 }] },
+    t6: { text: 'Mistrzostwo Błota: Oblepienie zbija 5 Pancerza na stos zamiast 3, +8 Pancerza', fx: [{ k: 'mudPer', v: 2 }, { k: 'armor', v: 8 }] } },
 };
+export const ELEMENT_STEPS = [3, 6];
 
 // ---------- Zestawy przedmiotów ----------
 // Progi: 2, 3, 4 i 6 sztuk (b2, b3, b4, b6). `x` = Nadwyżka: stały bonus za każdą sztukę ponad 4 (liczy się od 5. sztuki).
@@ -280,6 +375,11 @@ export const SETS = {
   rosolowe: { name: 'Rosołowe', b2: '+25% obrażeń od Oparzenia', b3: 'Ataki zawsze nakładają Oparzenie', b4: 'Wrogowie zaczynają walkę z 3 stosami Oparzenia', b6: 'Wrzątek: +50% obrażeń od Oparzenia, limit Oparzenia +3 stosy', x: '+3% obrażeń od Oparzenia' },
   chlodnicze: { name: 'Chłodnicze', b2: 'Każdy stos Mrozu spowalnia o 12% zamiast 8%', b3: 'Zamrożenie wywołuje Lodową Falę: 80% Ataku we wszystkich wrogów', b4: 'Wrogowie zaczynają walkę z 2 stosami Mrozu', b6: 'Wieczna Zima: +25% obrażeń przeciw wrogom z Mrozem albo zamrożonym', x: '+1 stos Mrozu na start walki (maks. +3)' },
   korpo: { name: 'Korporacyjne', b2: 'Odpoczynek tańszy o 2 Ziarna', b3: 'Dokupowanie kafelków 25% taniej', b4: 'Odsetki: po każdej wygranej +10% posiadanych Ziaren (maks. 5)', b6: 'Zarząd: -15% cooldownu umiejętności, Odsetki do 8 Ziaren', x: '+1 darmowy reroll za każde 2 sztuki ponad 4' },
+  // Patch 1.3: zestawy nowych żywiołów
+  elektryczne: { name: 'Elektryczne', b2: '+25% obrażeń od Porażenia', b3: 'Ataki: 50% szansy na Porażenie', b4: 'Wrogowie zaczynają walkę z 2 stosami Porażenia, iskra przeskakuje na 1 wroga więcej', b6: 'Wysokie Napięcie: co 5 s piorun trafia najsilniejszego wroga za 200% Ataku i nakłada 3 stosy Porażenia', x: '+3% obrażeń od Porażenia' },
+  parowe: { name: 'Parowe', b2: 'Zmoczenie osłabia wrogów o 2% mocniej na stos', b3: 'Ataki: 50% szansy na Zmoczenie', b4: 'Wrogowie zaczynają walkę z 3 stosami Zmoczenia', b6: 'Sauna: co sekundę leczysz 1% maks. Życia za każdego zmoczonego wroga', x: '+1 stos Zmoczenia na start walki (maks. +3)' },
+  wentylacyjne: { name: 'Wentylacyjne', b2: '+6% uniku', b3: 'Ataki: 30% szansy na Zawianie', b4: 'Każdy twój unik nakłada 2 stosy Zawiania na atakującego', b6: 'Huragan: co 6 s podmuch za 60% Ataku we wszystkich wrogów i opóźnienie ich ataków o 0,5 s', x: '+1% uniku' },
+  blotne: { name: 'Błotne', b2: '+6 Pancerza', b3: 'Ataki: 30% szansy na Oblepienie', b4: 'Wrogowie zaczynają walkę z 3 stosami Oblepienia', b6: 'Gliniana Twierdza: +1 Pancerza za każdy stos Oblepienia na wrogach (maks. +20)', x: '+2 Pancerza' },
 };
 
 // Powiązania zestawów i żywiołów (ikonki ↔ pod paskami). Klucze: 'set:<zestaw>' (liczba sztuk zestawu) albo 'tag:<żywioł>' (znaczniki
@@ -306,6 +406,29 @@ export const SET_LINKS = [
     text: '+1 Pancerza za każde 10 Ziaren w kieszeni (maks. +15).' },
   { id: 'ogien-krew', kind: 'synergy', a: 'tag:ogien', b: 'tag:krew', need: 2, name: 'Krwawy Rosół',
     text: 'Płonący wróg krwawi o 25% mocniej.' },
+  // Patch 1.3: powiązania nowych żywiołów (każdy: 2 synergie i 1 konflikt z mediatorem)
+  { id: 'prad-blot', kind: 'conflict', a: 'tag:prad', b: 'tag:blot', need: 3, fix: ['gumowe-kalosze'], name: 'Uziemienie',
+    text: 'Błoto uziemia prąd: Porażenie zadaje o 30% mniej obrażeń.' },
+  { id: 'para-ogien', kind: 'conflict', a: 'tag:para', b: 'tag:ogien', need: 3, fix: ['samowar'], name: 'Zgaszony Piec',
+    text: 'Para gasi ogień: Oparzenie zadaje o 20% mniej obrażeń, ale Parowanie bije 2 razy mocniej.' },
+  { id: 'wiatr-jajo', kind: 'conflict', a: 'tag:wiatr', b: 'tag:jajo', need: 3, fix: ['koszyk-wiklinowy'], name: 'Jajka na Wietrze',
+    text: 'Wiatr zwiewa jaja z gniazda: jaja wybuchają o 20% wolniej, a Faszerowanie o 20% słabiej.' },
+  { id: 'prad-para', kind: 'synergy', a: 'tag:prad', b: 'tag:para', need: 2, name: 'Burza',
+    text: 'Przewodzenie bije o 50% mocniej.' },
+  { id: 'prad-korpo', kind: 'synergy', a: 'tag:prad', b: 'tag:korpo', need: 2, name: 'Kable w Open Space',
+    text: 'Nagana razi prądem: nakłada 3 stosy Porażenia.' },
+  { id: 'para-lod', kind: 'synergy', a: 'tag:para', b: 'tag:lod', need: 2, name: 'Szron na Szybie',
+    text: 'Oblodzenie zamraża o 1 s dłużej.' },
+  { id: 'para-ziarno', kind: 'synergy', a: 'tag:para', b: 'tag:ziarno', need: 2, name: 'Kiełkownik',
+    text: 'Kiełkowanie leczy 2 razy więcej.' },
+  { id: 'wiatr-ogien', kind: 'synergy', a: 'tag:wiatr', b: 'tag:ogien', need: 2, name: 'Miech Kowalski',
+    text: 'Podsycenie nakłada 2 stosy Oparzenia więcej.' },
+  { id: 'wiatr-trucizna', kind: 'synergy', a: 'tag:wiatr', b: 'tag:trucizna', need: 2, name: 'Kichanie',
+    text: 'Rozsiewanie przenosi wszystkie stosy Salmonelli zamiast połowy.' },
+  { id: 'blot-ziarno', kind: 'synergy', a: 'tag:blot', b: 'tag:ziarno', need: 2, name: 'Pole Uprawne',
+    text: '+1 Ziarno po każdej wygranej rundzie.' },
+  { id: 'blot-krew', kind: 'synergy', a: 'tag:blot', b: 'tag:krew', need: 2, name: 'Wojna Okopowa',
+    text: 'Oblepieni wrogowie krwawią o 25% mocniej.' },
 ];
 
 // ---------- Rodziny statystyk ----------
@@ -360,10 +483,32 @@ const STAT_FAMILIES = [
     ['koniczyna-z-kapliczki', 'Koniczyna z Kapliczki', 9, 'Wyrosła pod figurką świętego Rosołu.'],
     ['czterolistna-koniczyna', 'Czterolistna Koniczyna', 21, 'Rzadkie jak kurczak, który wraca z ubojni.'],
     ['piecio-koniczyna-zarzadu', 'Pięciolistna Koniczyna Zarządu', 34, 'Wyhodowana na koszt akcjonariuszy. Szczęście wypłacane w ratach.']] },
+  // Patch 1.3: rodziny żywiołów (szansa nałożenia statusu przy każdym zwykłym ataku)
+  { fam: 'napiecie', el: 'prad', k: 'shockHit', fmt: v => `+${v}% szansy na Porażenie przy ataku`, lv: [
+    ['bateria-paluszek', 'Bateria Paluszek', 10, 'Wyjęta z pilota w pokoju socjalnym. Telewizor już nigdy nie zmieni kanału.'],
+    ['gniazdko-230', 'Gniazdko 230 V', 18, 'Bez klapki, bez uziemienia, bez wyrzutów sumienia.'],
+    ['skrzynka-bezpiecznikow', 'Skrzynka Bezpieczników', 30, 'Opis bezpieczników: „chyba kuchnia”, „nie ruszać”, „Zbyszek”.'],
+    ['elektrownia-kurnik', 'Elektrownia Kurnik', 48, 'Zasilana kurami na bieżni. Zarząd nazywa to zieloną energią.']] },
+  { fam: 'wilgoc', el: 'para', k: 'wetHit', fmt: v => `+${v}% szansy na Zmoczenie przy ataku`, lv: [
+    ['kropla-rosy', 'Kropla Rosy', 10, 'Poranna, świeża i zupełnie nieprzydatna do rosołu.'],
+    ['parujacy-kubek', 'Parujący Kubek', 18, 'Herbata z automatu. Smakuje jak para i obietnice.'],
+    ['kociol-parowy', 'Kocioł Parowy', 30, 'Gwiżdże tak, że brygadzista myśli, że to przerwa.'],
+    ['gejzer-z-kotlowni', 'Gejzer z Kotłowni', 48, 'Wybija co godzinę. Turyści płacą za bilety, pracownicy za pranie.']] },
+  { fam: 'podmuch', el: 'wiatr', k: 'draftHit', fmt: v => `+${v}% szansy na Zawianie przy ataku`, lv: [
+    ['piorko-na-wietrze', 'Piórko na Wietrze', 10, 'Leci tam, gdzie chce. Jak stażysta po szkoleniu BHP.'],
+    ['wietrzyk-z-okna', 'Wietrzyk z Okna', 18, 'Ktoś otworzył okno. Pół biura ma już zapalenie korzonków.'],
+    ['wichura-nad-fabryka', 'Wichura nad Fabryką', 30, 'Zerwała dach magazynu i trzy premie kwartalne.'],
+    ['oko-cyklonu', 'Oko Cyklonu', 48, 'W środku cisza. Dookoła lecą krowy, faktury i Prezes.']] },
+  { fam: 'mul', el: 'blot', k: 'mudHit', fmt: v => `+${v}% szansy na Oblepienie przy ataku`, lv: [
+    ['grudka-ziemi', 'Grudka Ziemi', 10, 'Przyniesiona na łapach z wybiegu. Sprzątaczka pamięta.'],
+    ['koleina-na-podworku', 'Koleina na Podwórku', 18, 'Wyżłobiona przez wózek widłowy i trzy pokolenia kur.'],
+    ['bajoro-za-chlewem', 'Bajoro za Chlewem', 30, 'Świnie mówią, że to spa. Świnie dużo mówią.'],
+    ['wulkan-blotny', 'Wulkan Błotny', 48, 'Bulgocze jak rosół, ale nikt go nie zamówił.']] },
 ];
 export const STAT_TILES = [];
 for (const F of STAT_FAMILIES) F.lv.forEach(([id, name, v, flavor], i) => {
   const t = { id, name, type: 'stat', rarity: i, fam: F.fam, lvl: i + 1, repeat: true, text: F.fmt(v), fx: [{ k: F.k, v }], flavor };
+  if (F.el) t.el = F.el;   // Patch 1.3: rodzina żywiołu (bez znacznika do progów; tylko ważenie ofert)
   if (i < 2) t.next = F.lv[i + 1][0];
   if (i === 3) t.boss = true;
   if (id === 'czterolistna-koniczyna') t.lock = 'u-koniczyna';
@@ -504,6 +649,93 @@ export const TILES = [
   { id: 'plan-b', name: 'Plan B', type: 'item', rarity: 3, legend: true, text: 'W każdej walce, gdy spadniesz do zera, wstajesz z 15% Życia i 1,5 s nietykalności (raz na walkę)', fx: [{ k: 'planB', v: 1 }], flavor: 'Plan A był zbyt optymistyczny.' },
   { id: 'akcje-zarzadu', name: 'Akcje Zarządu', type: 'item', rarity: 3, legend: true, tags: ['korpo'], text: 'Po każdej wygranej +25% posiadanych Ziaren (maks. 12) i +20% Ziaren z nagród', fx: [{ k: 'bigInterest', v: 25 }, { k: 'coinPct', v: 20 }], flavor: 'Giełda kurzych jaj notuje wzrosty. Zawsze o jedno piętro za późno.' },
   { id: 'dziob-mistrza', name: 'Dziób Mistrza Ceremonii', type: 'item', rarity: 3, legend: true, text: 'Umiejętności mogą zadawać mocne dziobnięcia; +15% szansy na dziobnięcie', fx: [{ k: 'skillCrit', v: 1 }, { k: 'crit', v: 15 }], flavor: 'Każde dziobnięcie to małe przedstawienie.' },
+  // ===== Patch 1.3 „Żywioły”: 20 umiejętności =====
+  { id: 'iskra-z-gniazdka', name: 'Iskra z Gniazdka', type: 'skill', rarity: 0, skill: 'iskra', tags: ['prad'], text: 'Umiejętność: 140% Ataku i 3 stosy Porażenia, cooldown 6,5 s', flavor: 'Instrukcja mówi: nie wkładać dzioba. Instrukcja nie zna kurczaka.' },
+  { id: 'paralizator-ochrony', name: 'Paralizator Ochrony', type: 'skill', rarity: 1, skill: 'paralizator', tags: ['prad'], text: 'Umiejętność: 80% Ataku (+20% za stos Porażenia) i ogłuszenie na 1,5 s, cooldown 8,5 s', flavor: 'Pożyczony od ochroniarza, który i tak spał.' },
+  { id: 'wyladowanie-rozdzielni', name: 'Wyładowanie Rozdzielni', type: 'skill', rarity: 2, skill: 'wyladowanie', tags: ['prad'], lock: 'u-wyladowanie', text: 'Umiejętność: zdejmuje Porażenie ze wszystkich wrogów, 35% Ataku za stos, cooldown 10 s', flavor: 'Rozdzielnia nr 3. Zarząd twierdzi, że tak ma iskrzyć.' },
+  { id: 'goracy-prysznic', name: 'Gorący Prysznic', type: 'skill', rarity: 0, skill: 'prysznic', tags: ['para'], text: 'Umiejętność: 4 stosy Zmoczenia i Oparzenie na celu, leczy 6% Życia, cooldown 7 s', flavor: 'Ciepła woda tylko do siódmej. Potem rosół.' },
+  { id: 'szybkowar', name: 'Szybkowar', type: 'skill', rarity: 1, skill: 'szybkowar', tags: ['para'], text: 'Umiejętność: po 3 s wybuch za 200% Ataku (+40% za stos Zmoczenia), cooldown 9 s', flavor: 'Babcia mówiła, żeby nie otwierać przed gwizdkiem. Babcia miała rację.' },
+  { id: 'mgla-z-kotlowni', name: 'Mgła z Kotłowni', type: 'skill', rarity: 1, skill: 'mgla', tags: ['para'], text: 'Umiejętność: przez 4 s wrogowie pudłują 35% ciosów i mokną, cooldown 11 s', flavor: 'Widoczność zero. Wydajność bez zmian, bo i tak była zero.' },
+  { id: 'wentylator-przemyslowy', name: 'Wentylator Przemysłowy', type: 'skill', rarity: 0, skill: 'wentylator', tags: ['wiatr'], text: 'Umiejętność: 3 stosy Zawiania na wszystkich, +20% uniku na 3 s, cooldown 8 s', flavor: 'Ustawiony na „huragan”. Drugiego biegu nie ma.' },
+  { id: 'trzepot-skrzydel', name: 'Trzepot Skrzydeł', type: 'skill', rarity: 1, skill: 'trzepot', tags: ['wiatr'], text: 'Umiejętność: 6 ciosów po 30% Ataku w losowych wrogów, każdy z Zawianiem, cooldown 7,5 s', flavor: 'Kurczak nie lata. Ale trzepocze tak, że inni padają.' },
+  { id: 'przeciag', name: 'Przeciąg', type: 'skill', rarity: 2, skill: 'przeciag', tags: ['wiatr'], lock: 'u-przeciag', text: 'Umiejętność: 120% Ataku (+50% za stos Zawiania), przerywa szarżę, cooldown 9,5 s', flavor: '„Kto otworzył okno?!” Ostatnie słowa Kierownika Zmiany.' },
+  { id: 'kaluza-blota', name: 'Kałuża Błota', type: 'skill', rarity: 0, skill: 'kaluza', tags: ['blot'], text: 'Umiejętność: 100% Ataku i 3 stosy Oblepienia, cooldown 6,5 s', flavor: 'Wygląda niewinnie. Tak samo jak umowa śmieciowa.' },
+  { id: 'wiadro-gnojowki', name: 'Wiadro Gnojówki', type: 'skill', rarity: 1, skill: 'gnojowka', tags: ['blot', 'trucizna'], text: 'Umiejętność: 60% Ataku, 2 stosy Oblepienia i Salmonella na wszystkich, cooldown 9 s', flavor: 'Ekologiczny nawóz. Wrogowie nie docenili ekologii.' },
+  { id: 'blotna-zbroja', name: 'Błotna Zbroja', type: 'skill', rarity: 1, skill: 'zbroja', tags: ['blot'], text: 'Umiejętność: +15 Pancerza na 5 s, atakujący dostaje Oblepienie, cooldown 11 s', flavor: 'Schodzi w praniu. Wróg nie schodzi.' },
+  { id: 'siew-reczny', name: 'Siew Ręczny', type: 'skill', rarity: 0, skill: 'siew', tags: ['ziarno'], text: 'Umiejętność: 80% Ataku i 4 stosy Obsypania, cooldown 6,5 s', flavor: 'Siać trzeba z wyczuciem. Najlepiej w oczy.' },
+  { id: 'szarza-kombajnu', name: 'Szarża Kombajnu', type: 'skill', rarity: 2, skill: 'kombajn', tags: ['ziarno'], lock: 'u-kombajn', text: 'Umiejętność: 110% Ataku we wszystkich (obsypani +40%), cooldown 11 s', flavor: 'Bizon z PGR-u. Hamulce wymontowano w osiemdziesiątym dziewiątym.' },
+  { id: 'kanapka-z-dworca', name: 'Kanapka z Dworca', type: 'skill', rarity: 0, skill: 'kanapka', tags: ['trucizna'], text: 'Umiejętność: 90% Ataku i 4 stosy Salmonelli, cooldown 7 s', flavor: 'Z jajkiem. Jajko pamięta poprzedni rząd.' },
+  { id: 'kichniecie', name: 'Kichnięcie', type: 'skill', rarity: 1, skill: 'kichniecie', tags: ['trucizna', 'wiatr'], text: 'Umiejętność: 100% Ataku, podwaja Salmonellę celu i dodaje Zawianie, cooldown 8,5 s', flavor: 'Na zdrowie! Ale nie twoje.' },
+  { id: 'nadziewarka', name: 'Nadziewarka', type: 'skill', rarity: 0, skill: 'nadziewarka', tags: ['jajo'], text: 'Umiejętność: 120% Ataku i 3 stosy Faszerowania, cooldown 7 s', flavor: 'Ironia losu: tym razem to kurczak faszeruje.' },
+  { id: 'przedwczesny-wyleg', name: 'Przedwczesny Wylęg', type: 'skill', rarity: 1, skill: 'wyleg', tags: ['jajo'], text: 'Umiejętność: Faszerowanie celu wybucha (35% Ataku za stos we wszystkich), cooldown 9,5 s', flavor: 'Termin wylęgu? Zarząd przyspieszył go o kwartał.' },
+  { id: 'drzemka-na-grzedzie', name: 'Drzemka na Grzędzie', type: 'skill', rarity: 1, skill: 'drzemka', text: 'Umiejętność: 1,5 s drzemki, potem leczy 25% Życia i +30% szybkości ataku, cooldown 13 s', flavor: 'Pięć minut. No, może dziesięć. Kto pyta?' },
+  { id: 'kurczak-zywiolak', name: 'Kurczak Żywiołak', type: 'skill', rarity: 2, skill: 'zywiolak', lock: 'u-zywiolak', text: 'Umiejętność: 60% Ataku i po 2 stosy statusu każdego twojego żywiołu, cooldown 10 s', flavor: 'Ogień, woda, prąd i błoto w jednym kurczaku. Ubezpieczyciel odmówił.' },
+  // ===== Patch 1.3: przedmioty zestawu Elektryczne =====
+  { id: 'przedluzacz', name: 'Przedłużacz z Taśmą', type: 'item', rarity: 0, set: 'elektryczne', tags: ['prad'], text: '25% szansy na Porażenie przy ataku', fx: [{ k: 'shockHit', v: 25 }], flavor: 'Izolacja z taśmy klejącej i modlitwy.' },
+  { id: 'bezpiecznik-topikowy', name: 'Bezpiecznik Topikowy', type: 'item', rarity: 0, set: 'elektryczne', tags: ['prad'], text: '20% szansy na Porażenie przy ataku, +30% obrażeń od Porażenia, +8 maks. Życia', fx: [{ k: 'shockHit', v: 20 }, { k: 'shockPct', v: 30 }, { k: 'hpFlat', v: 8 }], flavor: 'Przepalony trzy razy, naprawiony gwoździem.' },
+  { id: 'iskrownik', name: 'Iskrownik do Kuchenki', type: 'item', rarity: 0, set: 'elektryczne', tags: ['prad'], text: '18% szansy na Porażenie przy ataku, +8% Ataku', fx: [{ k: 'shockHit', v: 18 }, { k: 'atkPct', v: 8 }], flavor: 'Klik, klik, klik. Gaz odcięli w zeszłym kwartale.' },
+  { id: 'transformator', name: 'Transformator z Piwnicy', type: 'item', rarity: 1, set: 'elektryczne', tags: ['prad'], text: '18% szansy na Porażenie przy ataku, iskra Porażenia przeskakuje na 1 wroga więcej, +15% obrażeń od Porażenia', fx: [{ k: 'shockHit', v: 18 }, { k: 'shockChain', v: 1 }, { k: 'shockPct', v: 15 }], flavor: 'Buczy. Wszyscy udają, że nie słyszą.' },
+  { id: 'lampa-grzewcza', name: 'Lampa do Wylęgania', type: 'item', rarity: 1, set: 'elektryczne', tags: ['prad', 'jajo'], text: '18% szansy na Porażenie i 18% na Faszerowanie przy ataku, +0,8 Regeneracji / s', fx: [{ k: 'shockHit', v: 18 }, { k: 'stuffHit', v: 18 }, { k: 'regen', v: 8 }], flavor: 'Grzeje jaja od trzech pokoleń. Rachunek za prąd też.' },
+  { id: 'kabel-od-czajnika', name: 'Kabel od Czajnika', type: 'item', rarity: 1, set: 'elektryczne', tags: ['prad', 'para'], text: '16% szansy na Porażenie przy ataku, wrogowie zaczynają walkę z 3 stosami Porażenia i 2 Zmoczenia', fx: [{ k: 'shockHit', v: 16 }, { k: 'startShock', v: 3 }, { k: 'startWet', v: 2 }], flavor: 'Czajnik zaginął. Kabel zawsze wraca.' },
+  { id: 'pastuch-elektryczny', name: 'Pastuch Elektryczny', type: 'item', rarity: 2, set: 'elektryczne', tags: ['prad'], lock: 'u-pastuch', text: '12% szansy na Porażenie przy ataku, każdy wróg, który cię trafi, dostaje 3 stosy Porażenia, +8 Pancerza', fx: [{ k: 'shockHit', v: 12 }, { k: 'shockThorns', v: 3 }, { k: 'armor', v: 8 }], flavor: 'Krowy nauczyły się go omijać. Szczury jeszcze nie.' },
+  // ===== zestaw Parowe =====
+  { id: 'mokra-scierka', name: 'Mokra Ścierka', type: 'item', rarity: 0, set: 'parowe', tags: ['para'], text: '25% szansy na Zmoczenie przy ataku', fx: [{ k: 'wetHit', v: 25 }], flavor: 'Ostatnio wyżęta w dwa tysiące dwunastym.' },
+  { id: 'nawilzacz', name: 'Nawilżacz Powietrza', type: 'item', rarity: 0, set: 'parowe', tags: ['para'], text: '18% szansy na Zmoczenie przy ataku, +1 Regeneracji / s', fx: [{ k: 'wetHit', v: 18 }, { k: 'regen', v: 10 }], flavor: 'Kupiony dla zarządu. Zarząd i tak jest suchy.' },
+  { id: 'bojler', name: 'Bojler w Łazience', type: 'item', rarity: 1, set: 'parowe', tags: ['para'], text: '18% szansy na Zmoczenie przy ataku, wrogowie zaczynają walkę z 3 stosami Zmoczenia, Zmoczenie osłabia wrogów o 2% mocniej na stos', fx: [{ k: 'wetHit', v: 18 }, { k: 'wetPct', v: 2 }, { k: 'startWet', v: 3 }], flavor: 'Ciepła woda dla pierwszego. Reszta myje się wspomnieniami.' },
+  { id: 'garnek-do-pary', name: 'Garnek do Gotowania na Parze', type: 'item', rarity: 1, set: 'parowe', tags: ['para'], text: '16% szansy na Zmoczenie przy ataku, reakcje zadają o 30% więcej obrażeń, +12 maks. Życia', fx: [{ k: 'wetHit', v: 16 }, { k: 'reactPct', v: 30 }, { k: 'hpFlat', v: 12 }], flavor: 'Dieta bez tłuszczu. Kurczak protestował, ale za późno.' },
+  { id: 'kapok', name: 'Kapok z Przystani', type: 'item', rarity: 1, set: 'parowe', tags: ['para'], text: '15% szansy na Zmoczenie przy ataku, +12% maks. Życia', fx: [{ k: 'wetHit', v: 15 }, { k: 'hpPct', v: 12 }], flavor: 'Na wypadek, gdyby rosół wylał.' },
+  { id: 'samowar', name: 'Samowar Babci', type: 'item', rarity: 2, set: 'parowe', tags: ['para', 'ogien'], lock: 'u-samowar', text: '22% szansy na Zmoczenie i 22% na Oparzenie przy ataku; znosi konflikt Zgaszony Piec', fx: [{ k: 'wetHit', v: 22 }, { k: 'burnHit', v: 22 }], flavor: 'Babcia parzy w nim herbatę od Gierka. Herbata nadal parzy.' },
+  { id: 'wiadro-zimnej-wody', name: 'Wiadro Zimnej Wody', type: 'item', rarity: 2, set: 'parowe', tags: ['para', 'lod'], lock: 'u-wiadro', text: '22% szansy na Zmoczenie i 18% na Mróz przy ataku, zamrożenie trwa 25% dłużej', fx: [{ k: 'wetHit', v: 22 }, { k: 'frostHit', v: 18 }, { k: 'freezePct', v: 25 }], flavor: 'Pobudka po integracji. Skuteczna i mało lubiana.' },
+  // ===== zestaw Wentylacyjne =====
+  { id: 'wiatraczek', name: 'Wiatraczek z Odpustu', type: 'item', rarity: 0, set: 'wentylacyjne', tags: ['wiatr'], text: '25% szansy na Zawianie przy ataku', fx: [{ k: 'draftHit', v: 25 }], flavor: 'Kręci się przy każdym oddechu. Twój oddech pachnie pszenicą.' },
+  { id: 'wachlarz-z-pior', name: 'Wachlarz z Piór', type: 'item', rarity: 0, set: 'wentylacyjne', tags: ['wiatr'], text: '15% szansy na Zawianie przy ataku, +5% uniku', fx: [{ k: 'draftHit', v: 15 }, { k: 'evade', v: 5 }], flavor: 'Pióra własne, zebrane w pocie czoła.' },
+  { id: 'suszarka-do-pior', name: 'Suszarka do Piór', type: 'item', rarity: 1, set: 'wentylacyjne', tags: ['wiatr', 'ogien'], text: '18% szansy na Zawianie i 18% na Oparzenie przy ataku, +8% szybkości ataku', fx: [{ k: 'draftHit', v: 18 }, { k: 'burnHit', v: 18 }, { k: 'aspdPct', v: 8 }], flavor: 'Dwa tryby: ciepły i pożar.' },
+  { id: 'kratka-wentylacyjna', name: 'Kratka Wentylacyjna', type: 'item', rarity: 1, set: 'wentylacyjne', tags: ['wiatr'], text: '12% szansy na Zawianie przy ataku, wrogowie zaczynają walkę z 3 stosami Zawiania, Zawianie daje o 2% więcej pudła na stos', fx: [{ k: 'draftHit', v: 12 }, { k: 'draftPct', v: 2 }, { k: 'startDraft', v: 3 }], flavor: 'Dmucha z niej od czterdziestu lat. Nikt nie wie skąd.' },
+  { id: 'latawiec', name: 'Latawiec Ochronny', type: 'item', rarity: 1, set: 'wentylacyjne', tags: ['wiatr'], text: 'Każdy twój unik nakłada 2 stosy Zawiania na atakującego, +8% uniku', fx: [{ k: 'draftDodge', v: 2 }, { k: 'evade', v: 8 }], flavor: 'Lata, kiedy ty nie możesz.' },
+  { id: 'kogut-na-wiezy', name: 'Kogut na Wieży', type: 'item', rarity: 1, set: 'wentylacyjne', tags: ['wiatr'], text: '15% szansy na Zawianie przy ataku, +12% szybkości ataku', fx: [{ k: 'draftHit', v: 15 }, { k: 'aspdPct', v: 12 }], flavor: 'Kręci się, jak wiatr zawieje. Kariera w korpo murowana.' },
+  { id: 'odkurzacz', name: 'Odkurzacz Przemysłowy', type: 'item', rarity: 2, set: 'wentylacyjne', tags: ['wiatr'], lock: 'u-odkurzacz', text: '22% szansy na Zawianie przy ataku, 18% szansy, że atak trafi też pozostałych wrogów za 40%', fx: [{ k: 'draftHit', v: 22 }, { k: 'cleave', v: 18 }], flavor: 'Wciągnął już dwóch stażystów i jedną kurę.' },
+  // ===== zestaw Błotne =====
+  { id: 'grudka-gliny', name: 'Grudka Gliny', type: 'item', rarity: 0, set: 'blotne', tags: ['blot'], text: '25% szansy na Oblepienie przy ataku', fx: [{ k: 'mudHit', v: 25 }], flavor: 'Ulepiona w kształt Prezesa. Podobieństwo przypadkowe.' },
+  { id: 'lopata', name: 'Łopata ze Szopy', type: 'item', rarity: 0, set: 'blotne', tags: ['blot'], text: '15% szansy na Oblepienie przy ataku, +6 Pancerza', fx: [{ k: 'mudHit', v: 15 }, { k: 'armor', v: 6 }], flavor: 'Do kopania, do bicia, do podpierania brygadzisty.' },
+  { id: 'gumowe-kalosze', name: 'Gumowe Kalosze', type: 'item', rarity: 1, set: 'blotne', tags: ['blot'], text: '15% szansy na Oblepienie przy ataku, +8 Pancerza; znosi konflikt Uziemienie', fx: [{ k: 'mudHit', v: 15 }, { k: 'armor', v: 8 }], flavor: 'Izolują od prądu, wody i odpowiedzialności.' },
+  { id: 'taczka-blota', name: 'Taczka Błota', type: 'item', rarity: 1, set: 'blotne', tags: ['blot'], text: '10% szansy na Oblepienie przy ataku, wrogowie zaczynają walkę z 4 stosami Oblepienia, +10 maks. Życia', fx: [{ k: 'mudHit', v: 10 }, { k: 'startMud', v: 4 }, { k: 'hpFlat', v: 10 }], flavor: 'Jedno koło, zero amortyzacji, pełna determinacja.' },
+  { id: 'gumofilce', name: 'Gumofilce Dziadka', type: 'item', rarity: 1, set: 'blotne', tags: ['blot'], text: '10% szansy na Oblepienie przy ataku, Oblepienie zbija o 1 Pancerza więcej na stos, +9 Pancerza', fx: [{ k: 'mudHit', v: 10 }, { k: 'mudPer', v: 1 }, { k: 'armor', v: 9 }], flavor: 'Pamiętają żniwa siedemdziesiątego szóstego. Zapach też pamiętają.' },
+  { id: 'maseczka-blotna', name: 'Maseczka Błotna ze Spa', type: 'item', rarity: 1, set: 'blotne', tags: ['blot'], text: 'Każdy wróg, który cię trafi, dostaje 2 stosy Oblepienia, +1 Regeneracji / s', fx: [{ k: 'mudThorns', v: 2 }, { k: 'regen', v: 10 }], flavor: 'Odmładza o dziesięć lat. Kurczak ma dwa miesiące.' },
+  { id: 'beczka-gnojowki', name: 'Beczka z Gnojówką', type: 'item', rarity: 2, set: 'blotne', tags: ['blot', 'trucizna'], lock: 'u-beczka', text: '22% szansy na Oblepienie i 22% na Salmonellę przy ataku', fx: [{ k: 'mudHit', v: 22 }, { k: 'poisonHit', v: 22 }], flavor: 'Otwierać pod wiatr. Ich wiatr, nie twój.' },
+  // ===== nowe przedmioty starych zestawów =====
+  { id: 'wytlaczanka', name: 'Wytłaczanka na Dziesięć', type: 'item', rarity: 0, set: 'jajeczne', tags: ['jajo'], text: '25% szansy na Faszerowanie przy ataku', fx: [{ k: 'stuffHit', v: 25 }], flavor: 'Dziesięć miejsc, dziewięć jajek. Jedno poszło na awans.' },
+  { id: 'jajko-faberze', name: 'Jajko Faberżé z Kantyny', type: 'item', rarity: 2, set: 'jajeczne', tags: ['jajo'], lock: 'u-faberze', text: '20% szansy na Faszerowanie przy ataku, Faszerowanie wybucha o 40% mocniej, +2 Ziarna po wygranej', fx: [{ k: 'stuffHit', v: 20 }, { k: 'stuffPct', v: 40 }, { k: 'coinFlat', v: 2 }], flavor: 'Podrabiane. Kantyna i tak liczy jak za oryginał.' },
+  { id: 'wiadro-sruty', name: 'Wiadro Śruty', type: 'item', rarity: 0, set: 'zbozowe', tags: ['ziarno'], text: '25% szansy na Obsypanie przy ataku', fx: [{ k: 'seedHit', v: 25 }], flavor: 'Śruta zbożowa. Nie mylić z tą od myśliwego.' },
+  { id: 'snopowiazalka', name: 'Snopowiązałka', type: 'item', rarity: 1, set: 'zbozowe', tags: ['ziarno'], text: '10% szansy na Obsypanie przy ataku, Obsypanie: +2% obrażeń więcej na stos, +10% Ataku', fx: [{ k: 'seedHit', v: 10 }, { k: 'seedPct', v: 2 }, { k: 'atkPct', v: 10 }], flavor: 'Wiąże snopy, wiąże wrogów, wiąże koniec z końcem.' },
+  { id: 'pieczatka-kierownika', name: 'Pieczątka Kierownika', type: 'item', rarity: 0, set: 'korpo', tags: ['korpo'], text: '25% szansy na Upomnienie przy ataku', fx: [{ k: 'reprHit', v: 25 }], flavor: 'Atrament czerwony. Kierownik też.' },
+  { id: 'regulamin-pracy', name: 'Regulamin Pracy', type: 'item', rarity: 1, set: 'korpo', tags: ['korpo'], lock: 'u-regulamin', text: '12% szansy na Upomnienie przy ataku, Nagana już przy 2 stosach Upomnienia, −8% cooldownu umiejętności', fx: [{ k: 'reprHit', v: 12 }, { k: 'reprNeed', v: 1 }, { k: 'cdPct', v: 8 }], flavor: 'Paragraf 12: kurczak nie ma prawa do przerwy. Paragraf 13: patrz paragraf 12.' },
+  { id: 'zapalniczka-turbo', name: 'Zapalniczka Turbo', type: 'item', rarity: 1, set: 'rosolowe', tags: ['ogien', 'prad'], text: '20% szansy na Oparzenie i 15% na Porażenie przy ataku', fx: [{ k: 'burnHit', v: 20 }, { k: 'shockHit', v: 15 }], flavor: 'Iskra, płomień, brwi. W tej kolejności.' },
+  { id: 'lodowka-turystyczna', name: 'Lodówka Turystyczna', type: 'item', rarity: 1, set: 'chlodnicze', tags: ['lod', 'prad'], text: '20% szansy na Mróz i 15% na Porażenie przy ataku', fx: [{ k: 'frostHit', v: 20 }, { k: 'shockHit', v: 15 }], flavor: 'Na akumulator z malucha. Chłodzi wszystko oprócz atmosfery.' },
+  // ===== przedmioty bez zestawu =====
+  { id: 'koszyk-wiklinowy', name: 'Koszyk Wiklinowy', type: 'item', rarity: 1, tags: ['jajo', 'wiatr'], lock: 'u-koszyk', text: '16% szansy na Faszerowanie i 16% na Zawianie przy ataku; znosi konflikt Jajka na Wietrze', fx: [{ k: 'stuffHit', v: 16 }, { k: 'draftHit', v: 16 }], flavor: 'Babcia nosi w nim jajka na targ od pięćdziesięciu lat. Ani jedno nie odleciało.' },
+  { id: 'katalizator', name: 'Katalizator z Laboratorium', type: 'item', rarity: 2, lock: 'u-katalizator', text: 'Reakcje zadają o 50% więcej obrażeń, +10 maks. Życia', fx: [{ k: 'reactPct', v: 50 }, { k: 'hpFlat', v: 10 }], flavor: 'Wyniesiony z działu jakości. Jakość nie zauważyła.' },
+  { id: 'tablica-okresowa', name: 'Tablica Okresowa', type: 'item', rarity: 1, text: 'Efekty statusowe trwają o 35% dłużej, +10 maks. Życia', fx: [{ k: 'stDur', v: 35 }, { k: 'hpFlat', v: 10 }], flavor: 'Kurczak zna tylko jeden pierwiastek: rosołowy.' },
+  { id: 'roza-wiatrow', name: 'Róża Wiatrów', type: 'item', rarity: 1, tags: ['wiatr'], text: 'Twój najliczniejszy żywioł liczy się o 1 znacznik więcej (progi 3 i 6), +4% uniku', fx: [{ k: 'elemPlus', v: 1 }, { k: 'evade', v: 4 }], flavor: 'Wskazuje kierunek. Zwykle do wyjścia ewakuacyjnego.' },
+  { id: 'kamizelka-odblaskowa', name: 'Kamizelka Odblaskowa', type: 'item', rarity: 0, text: '+5 Pancerza, +4% uniku', fx: [{ k: 'armor', v: 5 }, { k: 'evade', v: 4 }], flavor: 'Widać cię z daleka. Wrogowie też to doceniają.' },
+  { id: 'akumulator', name: 'Akumulator z Wózka Widłowego', type: 'item', rarity: 2, tags: ['prad'], lock: 'u-akumulator', text: '20% szansy na Porażenie przy ataku, wrogowie zaczynają walkę z 3 stosami Porażenia, +40% obrażeń od Porażenia', fx: [{ k: 'shockHit', v: 20 }, { k: 'shockPct', v: 40 }, { k: 'startShock', v: 3 }], flavor: 'Ciężki jak premia, której nigdy nie dostałeś.' },
+  { id: 'termofor', name: 'Termofor', type: 'item', rarity: 0, tags: ['para', 'ogien'], text: '12% szansy na Zmoczenie i 12% na Oparzenie przy ataku, +0,8 Regeneracji / s', fx: [{ k: 'wetHit', v: 12 }, { k: 'burnHit', v: 12 }, { k: 'regen', v: 8 }], flavor: 'Ciepły, gumowy, przytulny. Jak brygadzista w dobry dzień.' },
+  { id: 'balon-z-helem', name: 'Balon z Helem', type: 'item', rarity: 1, tags: ['wiatr'], text: '8% szansy na Zawianie przy ataku, Zawianie daje o 1% więcej pudła na stos, +8% uniku', fx: [{ k: 'draftHit', v: 8 }, { k: 'draftPct', v: 1 }, { k: 'evade', v: 8 }], flavor: 'Kurczak trzyma go z nadzieją. Na razie stoi na ziemi.' },
+  { id: 'doniczka-z-rzezucha', name: 'Doniczka z Rzeżuchą', type: 'item', rarity: 0, tags: ['ziarno', 'para'], lock: 'u-doniczka', text: '15% szansy na Obsypanie i 15% na Zmoczenie przy ataku', fx: [{ k: 'seedHit', v: 15 }, { k: 'wetHit', v: 15 }], flavor: 'Wielkanoc trwa w niej cały rok.' },
+  { id: 'zaswiadczenie-l4', name: 'Zaświadczenie L4', type: 'item', rarity: 1, tags: ['korpo', 'trucizna'], text: '18% szansy na Upomnienie i 18% na Salmonellę przy ataku', fx: [{ k: 'reprHit', v: 18 }, { k: 'poisonHit', v: 18 }], flavor: 'Wystawione przez weterynarza. Kadry nie zauważyły.' },
+  { id: 'patelnia-teflonowa', name: 'Patelnia Teflonowa', type: 'item', rarity: 1, tags: ['jajo', 'ogien'], text: '15% szansy na Faszerowanie i 15% na Oparzenie przy ataku, +5 Pancerza', fx: [{ k: 'stuffHit', v: 15 }, { k: 'burnHit', v: 15 }, { k: 'armor', v: 5 }], flavor: 'Nic się nie przykleja. Oprócz wyroku.' },
+  { id: 'piorunochron', name: 'Piorunochron na Kurniku', type: 'item', rarity: 3, legend: true, tags: ['prad'], lock: 'u-piorunochron', text: 'Co 5 s piorun trafia najsilniejszego wroga za 200% Ataku i nakłada 3 stosy Porażenia, +30% obrażeń od Porażenia', fx: [{ k: 'storm', v: 200 }, { k: 'shockPct', v: 30 }], flavor: 'Przyciąga pioruny, kontrole i złe decyzje.' },
+  { id: 'kamien-filozoficzny', name: 'Kamień Filozoficzny z Kurnika', type: 'item', rarity: 3, legend: true, lock: 'u-kamien', text: 'Twój najliczniejszy żywioł liczy się o 2 znaczniki więcej (progi 3 i 6), reakcje zadają o 40% więcej obrażeń, +5% wszystkich statystyk', fx: [{ k: 'elemPlus', v: 2 }, { k: 'reactPct', v: 40 }, { k: 'allPct', v: 5 }], flavor: 'Zamienia ołów w złoto, a złoto w rosół.' },
+  // ===== Patch 1.3: ryzyko =====
+  { id: 'goly-kabel', name: 'Goły Kabel', type: 'risk', rarity: 1, tags: ['prad'], text: '45% szansy na Porażenie przy ataku, ale −12% maks. Życia', fx: [{ k: 'shockHit', v: 45 }, { k: 'hpPct', v: -12 }], flavor: 'Nie dotykać. Kurczak dotknął.' },
+  { id: 'zalana-hala', name: 'Zalana Hala', type: 'risk', rarity: 1, tags: ['para'], text: 'Wrogowie zaczynają walkę z 5 stosami Zmoczenia, ale atakujesz o 10% wolniej', fx: [{ k: 'startWet', v: 5 }, { k: 'aspdPct', v: -10 }], flavor: 'Ktoś nie zakręcił kranu na weekend. Ubezpieczenie tego nie obejmuje.' },
+  { id: 'otwarte-okno', name: 'Otwarte Okno w Zimie', type: 'risk', rarity: 0, tags: ['wiatr'], text: '+14% uniku, ale −10% maks. Życia', fx: [{ k: 'evade', v: 14 }, { k: 'hpPct', v: -10 }], flavor: 'Świeże powietrze! Zapalenie płuc gratis.' },
+  { id: 'bagno-w-piwnicy', name: 'Bagno w Piwnicy', type: 'risk', rarity: 1, tags: ['blot'], text: '25% szansy na Oblepienie przy ataku, +15 Pancerza, ale atakujesz o 12% wolniej', fx: [{ k: 'mudHit', v: 25 }, { k: 'armor', v: 15 }, { k: 'aspdPct', v: -12 }], flavor: 'Fundamenty toną. Morale też.' },
+  { id: 'burza-w-szklance', name: 'Burza w Szklance Wody', type: 'risk', rarity: 2, tags: ['prad', 'para'], lock: 'u-burza', text: 'Reakcje zadają o 80% więcej obrażeń, ale −15% maks. Życia', fx: [{ k: 'reactPct', v: 80 }, { k: 'hpPct', v: -15 }], flavor: 'Mała burza, wielkie konsekwencje. Jak zebranie zarządu.' },
+  { id: 'kradzione-jajka', name: 'Kradzione Jajka Sąsiada', type: 'risk', rarity: 0, tags: ['jajo'], text: '35% szansy na Faszerowanie przy ataku, ale −1 Ziarno po każdej wygranej rundzie', fx: [{ k: 'stuffHit', v: 35 }, { k: 'coinFlat', v: -1 }], flavor: 'Sąsiad liczy jajka. Sąsiad liczy też ciosy.' },
+  { id: 'umowa-zlecenie', name: 'Umowa Zlecenie', type: 'risk', rarity: 1, tags: ['korpo'], text: '40% szansy na Upomnienie przy ataku, ale Odpoczynek leczy o połowę mniej', fx: [{ k: 'reprHit', v: 40 }, { k: 'restHalf', v: 1 }], flavor: 'Bez urlopu, bez L4, z pełną odpowiedzialnością.' },
+  { id: 'ziarno-gmo', name: 'Ziarno GMO', type: 'risk', rarity: 1, tags: ['ziarno'], text: '40% szansy na Obsypanie przy ataku, Obsypanie: +3% obrażeń więcej na stos, ale −12% maks. Życia', fx: [{ k: 'seedHit', v: 40 }, { k: 'seedPct', v: 3 }, { k: 'hpPct', v: -12 }], flavor: 'Rośnie szybciej niż długi. Smakuje podobnie.' },
+  { id: 'wichura-w-glowie', name: 'Wichura w Głowie', type: 'risk', rarity: 2, tags: ['wiatr'], lock: 'u-wichura', text: '35% szansy na Zawianie przy ataku, +25% szybkości ataku, ale −8 Pancerza', fx: [{ k: 'draftHit', v: 35 }, { k: 'aspdPct', v: 25 }, { k: 'armor', v: -8 }], flavor: 'Pomysły przelatują jak liście. Żaden nie zostaje.' },
+  { id: 'suplement-zywiolowy', name: 'Suplement Żywiołowy', type: 'risk', rarity: 1, lock: 'u-suplement', text: 'Twój najliczniejszy żywioł liczy się o 2 znaczniki więcej (progi 3 i 6), ale −10% maks. Życia', fx: [{ k: 'elemPlus', v: 2 }, { k: 'hpPct', v: -10 }], flavor: 'Na etykiecie: „wszystko”. W składzie: „reszta”.' },
   // Wykluty z Jajka Dinozaura (nie w ofertach)
   { id: 'dinozaur', name: 'Dinozaur', type: 'item', rarity: 3, hatched: true, text: '+30% Ataku i +30% maks. Życia', fx: [{ k: 'atkPct', v: 30 }, { k: 'hpPct', v: 30 }], flavor: 'Wykluł się. Ptaki to przecież dinozaury. Prezes tego nie zauważył.' },
 ];
@@ -519,6 +751,12 @@ const HATCHED = [
   { id: 'kurtka-puchowa', name: 'Kurtka Puchowa', of: ['kamizelka-kuloodporna', 'szron'], sets: ['rambo', 'chlodnicze'], tags: ['lod'], text: '+30 Pancerza; każdy wróg, który cię trafi, dostaje 2 stosy Mrozu', fx: [{ k: 'armor', v: 30 }, { k: 'frostThorns', v: 2 }], flavor: 'Puch z własnych piór. Bez komentarza.' },
   { id: 'kompostownik', name: 'Kompostownik', of: ['mokra-pasza', 'zepsute-jajo'], sets: ['zbozowe', 'jajeczne'], tags: ['trucizna'], text: '40% szans na Salmonellę przy ataku, +50% jej obrażeń; jaja i Granat nakładają 3 stosy; przy śmierci wroga przechodzą WSZYSTKIE stosy', fx: [{ k: 'poisonHit', v: 40 }, { k: 'poisonPct', v: 50 }, { k: 'eggPoison', v: 3 }, { k: 'spreadPct', v: 50 }], flavor: 'Nic się nie marnuje. Zwłaszcza zaraza.' },
   { id: 'feniks-z-rosolu', name: 'Feniks z Rosołu', of: ['gniazdo-zapasowe', 'lubczyk'], sets: ['jajeczne', 'rosolowe'], tags: ['ogien'], text: 'Raz na run: wskrzeszenie z 70% Życia i 6 stosami Oparzenia na wszystkich wrogach; +15 maks. Życia, płonący wrogowie leczą', fx: [{ k: 'revivePct', v: 70 }, { k: 'reviveBurn', v: 6 }, { k: 'hpFlat', v: 15 }, { k: 'burnHeal', v: 5 }], flavor: 'Powstaje z garnka. Pachnie lubczykiem.' },
+  // Patch 1.3 „Żywioły”: legendy nowych żywiołów
+  { id: 'kogut-tesli', name: 'Kogut Tesli', of: ['transformator', 'pastuch-elektryczny'], sets: ['elektryczne', 'elektryczne'], tags: ['prad'], text: '40% szansy na Porażenie przy ataku, iskra Porażenia przeskakuje na 2 wrogów więcej, +40% obrażeń od Porażenia, każdy wróg, który cię trafi, dostaje 2 stosy Porażenia', fx: [{ k: 'shockHit', v: 40 }, { k: 'shockChain', v: 2 }, { k: 'shockPct', v: 40 }, { k: 'shockThorns', v: 2 }], flavor: 'Wynalazca chciał oświetlić świat. Kurczak chce oświetlić Prezesa.' },
+  { id: 'sauna-finska', name: 'Sauna Fińska', of: ['bojler', 'garnek-do-pary'], sets: ['parowe', 'parowe'], tags: ['para', 'ogien'], text: '40% szansy na Zmoczenie przy ataku, Zmoczenie osłabia wrogów o 3% mocniej na stos, reakcje zadają o 40% więcej obrażeń, +1 Regeneracji / s', fx: [{ k: 'wetHit', v: 40 }, { k: 'wetPct', v: 3 }, { k: 'reactPct', v: 40 }, { k: 'regen', v: 10 }], flavor: 'Sto stopni, brzozowa witka i pełna jasność umysłu.' },
+  { id: 'tornado-z-kurnika', name: 'Tornado z Kurnika', of: ['latawiec', 'odkurzacz'], sets: ['wentylacyjne', 'wentylacyjne'], tags: ['wiatr'], text: '40% szansy na Zawianie przy ataku, każdy twój unik nakłada 3 stosy Zawiania na atakującego, +12% uniku, co 6 s podmuch za 60% Ataku we wszystkich wrogów', fx: [{ k: 'draftHit', v: 40 }, { k: 'draftDodge', v: 3 }, { k: 'evade', v: 12 }, { k: 'gale', v: 60 }], flavor: 'Zaczęło się od przeciągu w kurniku. Skończyło się w Kansas.' },
+  { id: 'gliniany-golem', name: 'Gliniany Golem', of: ['gumofilce', 'taczka-blota'], sets: ['blotne', 'blotne'], tags: ['blot'], text: '40% szansy na Oblepienie przy ataku, Oblepienie zbija o 2 Pancerza więcej na stos, +15 Pancerza, +1 Pancerza za każdy stos Oblepienia na wrogach (maks. +20)', fx: [{ k: 'mudHit', v: 40 }, { k: 'mudPer', v: 2 }, { k: 'armor', v: 15 }, { k: 'mudArmor', v: 1 }], flavor: 'Ulepiony z błota z wybiegu. Słucha tylko kurczaka, i to nie zawsze.' },
+  { id: 'jajo-burzowe', name: 'Jajo Burzowe', of: ['lampa-grzewcza', 'jajko-faberze'], sets: ['elektryczne', 'jajeczne'], tags: ['prad', 'jajo'], text: '35% szansy na Porażenie i 35% na Faszerowanie przy ataku, Faszerowanie wybucha o 50% mocniej, +1 Ziarno po wygranej', fx: [{ k: 'shockHit', v: 35 }, { k: 'stuffHit', v: 35 }, { k: 'stuffPct', v: 50 }, { k: 'coinFlat', v: 1 }], flavor: 'Wysiadywane pod lampą w czasie burzy. Wykluło się z piorunem w oku.' },
 ];
 for (const h of HATCHED) TILES.push({ ...h, type: 'item', rarity: 3, hatched: true });
 export const RECIPES = HATCHED.map(h => ({ out: h.id, of: h.of }));
@@ -535,6 +773,10 @@ export const MILESTONES = {
   'zwinne-nogi': { name: 'Taniec Kurczaka', text: '+5% uniku, +8% szybkości ataku', fx: [{ k: 'evade', v: 5 }, { k: 'aspdPct', v: 8 }] },
   'cieple-gniazdko': { name: 'Kurza Drzemka', text: '+3 Regeneracji / s, +10 maks. Życia', fx: [{ k: 'regen', v: 30 }, { k: 'hpFlat', v: 10 }] },
   'czterolistna-koniczyna': { name: 'Pięciolistna Koniczyna', text: '+15 Szczęścia, +2 Ziarna po każdej rundzie', fx: [{ k: 'luck', v: 15 }, { k: 'coinFlat', v: 2 }] },
+  'skrzynka-bezpiecznikow': { name: 'Rozdzielnia', text: '+20% obrażeń od Porażenia', fx: [{ k: 'shockPct', v: 20 }] },
+  'kociol-parowy': { name: 'Kotłownia', text: 'Zmoczenie osłabia o 1% mocniej na stos, +10 maks. Życia', fx: [{ k: 'wetPct', v: 1 }, { k: 'hpFlat', v: 10 }] },
+  'wichura-nad-fabryka': { name: 'Halny', text: '+4% uniku', fx: [{ k: 'evade', v: 4 }] },
+  'bajoro-za-chlewem': { name: 'Grzęzawisko', text: '+5 Pancerza', fx: [{ k: 'armor', v: 5 }] },
 };
 
 export const TILE_BY_ID = Object.fromEntries(TILES.map(t => [t.id, t]));
@@ -587,6 +829,27 @@ export const UNLOCKS = [
   { id: 'u-premiakw', kind: 'tile', target: 'premia-kwartalna', text: 'Pokonaj bossa, mając co najmniej 30 Ziaren' },
   { id: 'u-kontrakt', kind: 'tile', target: 'kontrakt-hr', text: 'Zdobądź 3 Odznaki w jednym runie' },
   { id: 'u-hazard', kind: 'tile', target: 'hazard-w-kurniku', text: 'Przegraj run z ponad 30 Ziarnami w kieszeni' },
+  // Patch 1.3 „Żywioły”
+  { id: 'u-wyladowanie', kind: 'tile', target: 'wyladowanie-rozdzielni', text: 'Wywołaj reakcję Przewodzenie' },
+  { id: 'u-przeciag', kind: 'tile', target: 'przeciag', text: 'Wywołaj reakcję Podsycenie' },
+  { id: 'u-kombajn', kind: 'tile', target: 'szarza-kombajnu', text: 'Zbierz 6 znaczników Ziarna w jednym runie' },
+  { id: 'u-zywiolak', kind: 'tile', target: 'kurczak-zywiolak', text: 'Odkryj łącznie 6 różnych reakcji' },
+  { id: 'u-pastuch', kind: 'tile', target: 'pastuch-elektryczny', text: 'Wywołaj reakcję Nadprzewodnictwo' },
+  { id: 'u-samowar', kind: 'tile', target: 'samowar', text: 'Wywołaj reakcję Parowanie' },
+  { id: 'u-wiadro', kind: 'tile', target: 'wiadro-zimnej-wody', text: 'Wywołaj reakcję Oblodzenie' },
+  { id: 'u-odkurzacz', kind: 'tile', target: 'odkurzacz', text: 'Zbierz 6 znaczników Wiatru w jednym runie' },
+  { id: 'u-beczka', kind: 'tile', target: 'beczka-gnojowki', text: 'Wywołaj reakcję Bagno' },
+  { id: 'u-faberze', kind: 'tile', target: 'jajko-faberze', text: 'Wywołaj reakcję Jajko Sadzone' },
+  { id: 'u-regulamin', kind: 'tile', target: 'regulamin-pracy', text: 'Wywołaj reakcję Zwolnienie Lekarskie' },
+  { id: 'u-koszyk', kind: 'tile', target: 'koszyk-wiklinowy', text: 'Wywołaj reakcję Rozsiewanie' },
+  { id: 'u-katalizator', kind: 'tile', target: 'katalizator', text: 'Wywołaj 10 reakcji w jednej walce' },
+  { id: 'u-akumulator', kind: 'tile', target: 'akumulator', text: 'Zbierz 6 znaczników Prądu w jednym runie' },
+  { id: 'u-doniczka', kind: 'tile', target: 'doniczka-z-rzezucha', text: 'Wywołaj reakcję Kiełkowanie' },
+  { id: 'u-piorunochron', kind: 'tile', target: 'piorunochron', text: 'Dojdź do 10. piętra z co najmniej 6 znacznikami Prądu' },
+  { id: 'u-kamien', kind: 'tile', target: 'kamien-filozoficzny', text: 'Odkryj łącznie 10 różnych reakcji' },
+  { id: 'u-burza', kind: 'tile', target: 'burza-w-szklance', text: 'Wywołaj 3 różne reakcje w jednym runie' },
+  { id: 'u-wichura', kind: 'tile', target: 'wichura-w-glowie', text: 'Wywołaj reakcję Gliniany Garnek' },
+  { id: 'u-suplement', kind: 'tile', target: 'suplement-zywiolowy', text: 'Zbierz po 3 znaczniki trzech różnych żywiołów w jednym runie' },
 ];
 export const UNLOCK_BY_ID = Object.fromEntries(UNLOCKS.map(u => [u.id, u]));
 
@@ -659,7 +922,7 @@ export const SUPER_BOSSES = ['super-skubarka', 'super-rada', 'super-prezes'];
 // (spadek Życia poniżej progu), nie losowaniem. Liczba i siła kontr rośnie z palnikiem (COUNTER_K): palnik 0 = 1 lekka kontra,
 // palniki 3–5 = 2 kontry i dłuższe okna. Każda kontra jest czasowa (dur w tickach), więc gracz zawsze ma przestrzeń na odpowiedź.
 // heal = % maks. Życia przywracane wrogowi, dur = czas działania, n = pomocnicy, pct = siła (np. blokada leczenia).
-export const ARCHETYPES = { fire: 'Ogień', frost: 'Mróz', poison: 'Salmonella', bleed: 'Krwawienie', crit: 'mocne dziobnięcia', armor: 'Pancerz', heal: 'leczenie', skills: 'umiejętności', eggs: 'jaja' };
+export const ARCHETYPES = { fire: 'Ogień', frost: 'Mróz', poison: 'Salmonella', bleed: 'Krwawienie', crit: 'mocne dziobnięcia', armor: 'Pancerz', heal: 'leczenie', skills: 'umiejętności', eggs: 'jaja', shock: 'Prąd', wet: 'Para', draft: 'Wiatr', mud: 'Błoto' };
 export const COUNTERS = {
   straz: { vs: 'fire', name: 'Straż Pożarna', icon: '🚒', heal: 30, dur: 55, n: 2, add: 'Strażak', text: 'Zarząd wezwał straż pożarną: wróg leczy się, Oparzenie nie działa, a strażacy gaszą pożar.' },
   piec: { vs: 'frost', name: 'Piec Przemysłowy', icon: '🔥', heal: 35, dur: 70, n: 0, text: 'Odpalono piec: wróg się odmraża, leczy i jest odporny na Mróz.' },
@@ -670,6 +933,11 @@ export const COUNTERS = {
   nozyce: { vs: 'heal', name: 'Nożyce Budżetowe', icon: '✂️', heal: 20, dur: 80, n: 0, pct: 70, text: 'Cięcie kosztów: twoje leczenie jest przez chwilę o 70% słabsze.' },
   cisza: { vs: 'skills', name: 'Cisza w Biurze', icon: '🤫', heal: 20, dur: 50, n: 0, text: 'Zakaz hałasu: wszystkie twoje umiejętności są zablokowane.' },
   omlet: { vs: 'eggs', name: 'Wielka Patelnia', icon: '🍳', heal: 20, dur: 70, n: 0, text: 'Patelnia na jajka: twoje jaja przez chwilę nie wybuchają.' },
+  // Patch 1.3: kontry nowych żywiołów (st = status, który znika i przez chwilę nie działa)
+  wylacznik: { vs: 'shock', st: 'shock', name: 'Wyłącznik Różnicowy', icon: '🔌', heal: 35, dur: 70, n: 0, text: 'Zarząd wyłącza prąd: Porażenie znika i przez chwilę nie działa, a wróg się leczy.' },
+  suszarnia: { vs: 'wet', st: 'wet', name: 'Suszarnia', icon: '☀️', heal: 35, dur: 70, n: 0, text: 'Wróg schnie na kaloryferze: Zmoczenie znika i przez chwilę nie działa.' },
+  okna: { vs: 'draft', st: 'draft', name: 'Szczelne Okna', icon: '🪟', heal: 35, dur: 70, n: 0, text: 'Ktoś zamknął okna: Zawianie znika i przez chwilę nie działa.' },
+  myjka: { vs: 'mud', st: 'mud', name: 'Myjka Ciśnieniowa', icon: '🚿', heal: 35, dur: 70, n: 0, text: 'Myjka zmywa błoto: Oblepienie znika i przez chwilę nie działa.' },
   swiat: { vs: null, name: 'Świta Zarządu', icon: '👥', heal: 8, dur: 0, n: 3, add: 'Praktykant', text: 'Zarząd wzywa świtę: do walki wchodzi kilku pomocników naraz.' },
 };
 export const COUNTER_OF = Object.fromEntries(Object.entries(COUNTERS).filter(([, c]) => c.vs).map(([id, c]) => [c.vs, id]));

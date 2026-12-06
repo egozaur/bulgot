@@ -19,6 +19,7 @@ Format wpisu: **cel**, **gdzie**, **gotowe, gdy**, **najpierw** (co musi się wy
 - **Gdzie:** `SKILLS` i `TILES` w `data.js`, `ICON` w `art.js`, `RECIPES` w `fx.js`, `botInputs` w `dev/sim-balance.mjs`.
 - **Gotowe, gdy:** każda nowa umiejętność ma ikonę, animację, obsługę bota, Mutacje i zmierzony balans (`bulgot-balance`); `e2e-ikony`, `e2e-efekty`; `RUN_V` podbity.
 - **Najpierw:** decyzja właściciela, ile sztuk i jakie żywioły.
+- **Stan (Patch 1.3, 2026-12-06):** doszło 5 umiejętności obszarowych (Wyładowanie Rozdzielni, Mgła z Kotłowni, Wentylator Przemysłowy, Wiadro Gnojówki, Szarża Kombajnu); właściciel wybrał wtedy „kilka”, więc punkt zostaje otwarty na kolejną turę.
 
 ## 4. Slow motion ostatniego ciosu
 - **Cel:** filmowe spowolnienie i zbliżenie przy dobiciu ostatniego wroga (boss, Prezes).
