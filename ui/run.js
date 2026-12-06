@@ -1,17 +1,17 @@
 // Bulgot, interfejs: karty kafelków, ekran runu: podglądy, okólnik, górny pasek, sceny faz, wybór kafelków.
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import * as D from '../shared/data.js?v=20261126c';
-import * as art from '../art.js?v=20261126c';
-import * as T from '../text.js?v=20261126c';
-import { radioLine, sladLine } from '../fabula.js?v=20261126c';
-import * as snd from '../audio.js?v=20261126c';
-import { setCounts } from '../shared/stats.js?v=20261126c';
-import { $, G, TILE, act, esc, fmtNum, openOverlay, recipeFor, store, toast } from './core.js?v=20261126c';
-import { cls } from './fight.js?v=20261126c';
-import { BURNERS, render } from './home.js?v=20261126c';
-import { boardHTML } from './invoice.js?v=20261126c';
-import { odoHTML, sideHTML } from './side.js?v=20261126c';
-import { WIDE, stairsHTML, towerHTML } from './tower.js?v=20261126c';
+import * as D from '../shared/data.js?v=20261206a';
+import * as art from '../art.js?v=20261206a';
+import * as T from '../text.js?v=20261206a';
+import { radioLine, sladLine } from '../fabula.js?v=20261206a';
+import * as snd from '../audio.js?v=20261206a';
+import { setCounts } from '../shared/stats.js?v=20261206a';
+import { $, G, TILE, act, esc, fmtNum, openOverlay, recipeFor, store, toast } from './core.js?v=20261206a';
+import { cls } from './fight.js?v=20261206a';
+import { BURNERS, render } from './home.js?v=20261206a';
+import { boardHTML } from './invoice.js?v=20261206a';
+import { odoHTML, sideHTML } from './side.js?v=20261206a';
+import { WIDE, stairsHTML, towerHTML } from './tower.js?v=20261206a';
 
 // ---------- karty kafelków ----------
 export function setOwned(set) { return G.run ? G.run.tiles.filter(id => TILE[id] && setsOf(TILE[id]).includes(set)).length : 0; }

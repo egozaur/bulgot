@@ -1,6 +1,8 @@
 # Bulgot: aktualny stan balansu (punkt odniesienia)
 
-Źródło: pomiar 2026-11-25 przy `RUN_V = 22` (po scaleniu Ataku z Obrażeniami, Dziobnięcie ×2, kontry tylko od palnika 4; `DESIGN.md` sekcja 32). Bot `dev/sim-balance.mjs`, tryb pełny, 400 partii na komórkę (błąd ok. ±2 pp), te same ziarna co pomiar „przed”. Dla porównania: przed zmianą średnia 12 postaci wynosiła 24,7% (palnik 3), 19,2% (palnik 4), 5,7% (palnik 5); po zmianie 32,6% / 22,0% / 6,1%. Palniki 0–3 nie mają już kontr, więc są łatwiejsze.
+**Aktualny stan: Patch 1.2, `RUN_V = 24` — sekcja na końcu pliku.**
+
+Źródło historycznego punktu odniesienia: pomiar 2026-11-25 przy `RUN_V = 22` (po scaleniu Ataku z Obrażeniami, Dziobnięcie ×2, kontry tylko od palnika 4; `DESIGN.md` sekcja 32). Bot `dev/sim-balance.mjs`, tryb pełny, 400 partii na komórkę (błąd ok. ±2 pp), te same ziarna co pomiar „przed”. Dla porównania: przed zmianą średnia 12 postaci wynosiła 24,7% (palnik 3), 19,2% (palnik 4), 5,7% (palnik 5); po zmianie 32,6% / 22,0% / 6,1%. Palniki 0–3 nie mają już kontr, więc są łatwiejsze.
 
 ## Wygrane bota, polityka bazowa (tryb pełny)
 
@@ -61,3 +63,27 @@ Po usunięciu drzwi, Sile (płaski Atak) i krytyku z przepełnieniem. Bot `smart
 | zwiazkowiec | 33.5% | 9.9 | 18.3% | 8.5 | 6.8% | 6.1 |
 | pacyfista | 30.8% | 11.7 | 17.0% | 9.8 | 3.3% | 6.7 |
 | **średnia** | 34.2% | 10.8 | 20.0% | 9.0 | 6.4% | 6.4 |
+
+## Patch 1.2 (RUN_V 24): pomiar 2026-11-26
+
+Po zmianach z `DESIGN.md` sekcja 36 (krzywa palnika, 10 punktów sensowności postaci, trasy, Klątwy). Bot `smart`, tryb pełny, 400 partii na komórkę (błąd ok. ±2 pp), te same ziarna co w Patchu 1.1. Tabela p3/p4/p5 = wygrane; średnie rund nie zostały zebrane w tym przebiegu (dla zjaranego po poprawce: 12,91 / 11,83 / 6,65).
+
+| postać | p3 | p4 | p5 |
+|---|---|---|---|
+| pyrtek | 35.8% | 26.8% | 8.8% |
+| barista | 45.5% | 34.0% | 13.3% |
+| rzeznik | 49.5% | 30.5% | 10.8% |
+| ges | 42.0% | 32.5% | 13.5% |
+| gigachad | 32.5% | 25.0% | 12.8% |
+| jajeczko | 15.5% | 11.3% | 7.2% |
+| zjarany | 44.0% | 31.8% | 6.0% |
+| pacyfista | 36.3% | 25.5% | 6.0% |
+| emeryt | 43.8% | 33.5% | 8.5% |
+| sanepid | 40.3% | 27.0% | 8.8% |
+| wanda | 25.8% | 19.5% | 6.0% |
+| zwiazkowiec | 32.0% | 21.0% | 8.5% |
+| **średnia** | **36.9%** | **26.5%** | **9.2%** |
+
+Delta do Patchu 1.1: p3 +2,5 pp, p4 +6,5 pp, p5 +2,8 pp. Rozrzut na p5 wąski (6,0–13,5% vs 0,8–12,0% wcześniej); cel p5 ~10–12% osiągnięty w granicach błędu pomiaru. Zjarany przestał dostawać Straż Pożarną za wrodzoną Chmurę Dymu — po tej poprawce p4 28,2→31,8%, p5 5,0→6,0%; bez poprawki było 28,2/5,0.
+
+**Decyzja właściciela (2026-11-26):** p4 zostaje na poziomie 26,5% bez dalszych korekt, kontry Gruszki/Pipsztala pozostają wyłączone. P4 wyszedł łatwiejszy niż zakładano (~26,5% zamiast ~20%) głównie przez zniesienie tych kontr (diagnostyka: przywrócenie ich na p4 obniżyło wygrane o 1,5–4,7 pp u pytka/baristy/rzeźnika); reszta to wzmocnienia tras. Pełnej siatki EV (`dev/analiza-ev.mjs`) nie uruchomiono. Zmiany są lokalne, bez pusha.

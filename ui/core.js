@@ -1,13 +1,13 @@
 // Bulgot, interfejs: wspólne narzędzia, stan gry (G), skalowanie, okna nakładki, wywołania serwera.
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import { call } from '../api.js?v=20261126c';
-import * as D from '../shared/data.js?v=20261126c';
-import * as art from '../art.js?v=20261126c';
-import * as T from '../text.js?v=20261126c';
-import * as snd from '../audio.js?v=20261126c';
-import { cls } from './fight.js?v=20261126c';
-import { render } from './home.js?v=20261126c';
-import { tileCard } from './run.js?v=20261126c';
+import { call } from '../api.js?v=20261206a';
+import * as D from '../shared/data.js?v=20261206a';
+import * as art from '../art.js?v=20261206a';
+import * as T from '../text.js?v=20261206a';
+import * as snd from '../audio.js?v=20261206a';
+import { cls } from './fight.js?v=20261206a';
+import { render } from './home.js?v=20261206a';
+import { tileCard } from './run.js?v=20261206a';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,19 +1,19 @@
 // Bulgot, interfejs: okna: ranking, Księga Kurnika, profil, historia, pomoc, ustawienia, menu.
 // Wydzielone z app.js (2026-11-24). Wszystkie funkcje i stałe są eksportowane i dzielą stan przez G (ui/core.js).
-import { ranks as apiRanks, LOCAL, playerNow, avatarUrl } from '../api.js?v=20261126c';
-import * as D from '../shared/data.js?v=20261126c';
-import * as art from '../art.js?v=20261126c';
-import * as T from '../text.js?v=20261126c';
-import * as F from '../fabula.js?v=20261126c';
-import * as snd from '../audio.js?v=20261126c';
-import { casinoOn } from './casino.js?v=20261126c';
-import { $, G, TILE, act, charView, esc, fmtNum, openOverlay, store, toast, unlockName } from './core.js?v=20261126c';
-import { cls } from './fight.js?v=20261126c';
-import { BURNERS, lockText } from './home.js?v=20261126c';
-import { invoiceOn } from './invoice.js?v=20261126c';
-import { soupsBook } from './meta.js?v=20261126c';
-import { tileCard } from './run.js?v=20261126c';
-import { animOn } from './side.js?v=20261126c';
+import { ranks as apiRanks, LOCAL, playerNow, avatarUrl } from '../api.js?v=20261206a';
+import * as D from '../shared/data.js?v=20261206a';
+import * as art from '../art.js?v=20261206a';
+import * as T from '../text.js?v=20261206a';
+import * as F from '../fabula.js?v=20261206a';
+import * as snd from '../audio.js?v=20261206a';
+import { casinoOn } from './casino.js?v=20261206a';
+import { $, G, TILE, act, charView, esc, fmtNum, openOverlay, store, toast, unlockName } from './core.js?v=20261206a';
+import { cls } from './fight.js?v=20261206a';
+import { BURNERS, lockText } from './home.js?v=20261206a';
+import { invoiceOn } from './invoice.js?v=20261206a';
+import { soupsBook } from './meta.js?v=20261206a';
+import { tileCard } from './run.js?v=20261206a';
+import { animOn } from './side.js?v=20261206a';
 
 // ---------- okna: ranking, księga, pomoc, ustawienia, menu ----------
 // Ranking: jeden ogólny (punkty) albo przefiltrowany po postaci, poziomie Garnka i graczu. Klik w nick, postać lub Garnek w tabeli ustawia filtr.

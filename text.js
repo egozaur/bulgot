@@ -109,8 +109,8 @@ export const STAT_LABELS = [
   ['crit', 'Dziobnięcie', v => v + '%'], ['evade', 'Unik', v => v + '%'], ['regen', 'Regeneracja', v => fmtRegen(v) + ' / s'], ['luck', 'Szczęście'],
 ];
 // Panel statystyk: 8 statystyk, zawsze widocznych; zapis wartości: liczba + jednostka w osobnej kolumnie. Szybkość ataku w uderzeniach na sekundę, Regeneracja w Życiu na sekundę. Obrażeń i Mocy Dziobnięcia nie ma: Atak jest jednym mnożnikiem mocy, a mocne dziobnięcie zawsze zadaje podwójny cios.
-// Numer wydania gry (pokazywany na ekranie startowym). Patch 1.1: „Mniej drzwi, więcej decyzji”.
-export const PATCH = '1.1';
+// Numer wydania gry (pokazywany na ekranie startowym). Patch 1.2: „Sensowność postaci i krzywa palnika”.
+export const PATCH = '1.2';
 export const STAT_GROUPS = [
   ['Ofensywa', [['atk', 'Atak'], ['aspd', 'Szybkość ataku'], ['crit', 'Dziobnięcie']]],
   ['Obrona', [['maxHp', 'Życie'], ['armor', 'Pancerz'], ['evade', 'Unik'], ['regen', 'Regeneracja']]],
@@ -213,7 +213,7 @@ export const CHAR_PERKS = {
   dinozaur: { role: 'Sekretny', title: 'Wykluwa się', perks: [['🥚', '+', 'Po 4 piętrach: Dinozaur (+30% Ataku i Życia)'], ['🛡️', '+', 'Do tego czasu bez żadnych kar']] },
 };
 
-import * as D from './shared/data.js?v=20261126c';
+import * as D from './shared/data.js?v=20261206a';
 
 // Gruszka (dodatkowy boss, piętro 3): facet-mędrzec z dragon staffem. 3 akty: otwarcie, szał, puenta.
 // Dominacja buildu gracza (z tagów kafelków/umiejętności) ustala kontrastowy staff i roast żywiołu.
